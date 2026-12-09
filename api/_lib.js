@@ -170,23 +170,24 @@ async function requestMetaToken(appToken, code, orgScopedId) {
 }
 
 // The org-scoped id of a user, read with the app credentials.
+// Meta needs the User ID feature from the Data Use Checkup for this call.
 async function lookupOrgScopedId(appToken, userId) {
-  if (!userId) return "";
+  if (!userId) return { id: "", error: "no user id" };
 
   try {
     const query = new URLSearchParams({ access_token: appToken, fields: "org_scoped_id" });
     const response = await fetch("https://graph.oculus.com/" + encodeURIComponent(userId) + "?" + query.toString());
     const body = await readJson(response);
 
-    if (response.ok && body && body.org_scoped_id) return String(body.org_scoped_id);
+    if (response.ok && body && body.org_scoped_id) return { id: String(body.org_scoped_id), error: "" };
 
-    console.warn("[account] org-scoped id lookup failed:",
-      metaMessage(body) || ("HTTP " + response.status), JSON.stringify(body));
+    const reason = metaMessage(body) || ("HTTP " + response.status);
+    console.warn("[account] org-scoped id lookup failed:", reason, JSON.stringify(body));
+    return { id: "", error: reason };
   } catch (error) {
     console.warn("[account] org-scoped id lookup failed:", error && error.message);
+    return { id: "", error: (error && error.message) || "no answer" };
   }
-
-  return "";
 }
 
 // The id and alias of the user behind an OAuth token. Both are optional.
@@ -254,8 +255,12 @@ async function exchangeMetaCode(code, ids) {
 
   // 2. The org-scoped id of each of those users, read with the app credentials.
   for (let i = 0; i < list.length && !accessToken; i++) {
-    const orgScoped = await lookupOrgScopedId(appToken, list[i]);
-    if (orgScoped) await tryId(orgScoped);
+    const lookup = await lookupOrgScopedId(appToken, list[i]);
+    if (lookup.id) {
+      await tryId(lookup.id);
+    } else if (lookup.error) {
+      reasons.push("user lookup " + list[i] + ": " + lookup.error);
+    }
   }
 
   // 3. No id at all. Meta answers that the id is required, which is still a reason.
@@ -276,8 +281,8 @@ async function exchangeMetaCode(code, ids) {
 
   // Without an id from the token step, the org-scoped id of /me is used.
   if (!id) {
-    id = await lookupOrgScopedId(appToken, me.id);
-    if (!id) id = me.id;
+    const lookup = await lookupOrgScopedId(appToken, me.id);
+    id = lookup.id || me.id;
   }
 
   if (!id) {
