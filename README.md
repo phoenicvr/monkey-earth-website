@@ -1,7 +1,7 @@
 # MONKEY EARTH — website
 
-Static site for MONKEY EARTH, plus the small serverless API that runs the Meta
-account login. It works on Vercel as it is.
+Static site for MONKEY EARTH by Zaven Games Co, plus the small serverless API
+that runs the Meta account login. It works on Vercel as it is.
 
 - Live site: https://monkey-earth-website.vercel.app
 - Repository: https://github.com/phoenicvr/monkey-earth-website
