@@ -63,6 +63,14 @@
 })();
 
 // Countdown to the Meta submission: December 11, 2026, 10:00 AM at UTC-7.
+// REVIEW_STATUS is the single switch for the banner on every page:
+//   "pending"  = yellow, counting down to the submission time (default)
+//   "approved" = red, stopped, label "Approved: Getting Released.."
+//   "denied"   = red, stopped, label "Denied: Getting Re-Submitted.."
+// Muse's email watcher flips only this one word when Meta's review
+// email arrives; Zaven flips it back / onward by hand when ready.
+var REVIEW_STATUS = "pending";
+
 (function () {
   "use strict";
 
@@ -85,6 +93,20 @@
 
   function set(name, value) {
     if (fields[name]) fields[name].textContent = pad(value);
+  }
+
+  // Decided states: red banner, timer stopped at zero, no counting.
+  if (REVIEW_STATUS === "approved" || REVIEW_STATUS === "denied") {
+    var decidedLabel = REVIEW_STATUS === "approved"
+      ? "Approved: Getting Released.."
+      : "Denied: Getting Re-Submitted..";
+    if (label) label.textContent = decidedLabel;
+    if (bar) {
+      bar.classList.add("is-red");
+      bar.setAttribute("aria-label", "Submission status: " + decidedLabel + " Open the status page.");
+    }
+    ["days", "hours", "minutes", "seconds"].forEach(function (name) { set(name, 0); });
+    return;
   }
 
   function tick() {
