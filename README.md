@@ -96,8 +96,11 @@ The flow is the Meta account linking flow:
 ### Game
 
 `MetaAccountLink.cs` starts the Meta SDK on a Quest build, gets the Meta user
-id from `Users.GetLoggedInUser()`, and sends it to `LinkMetaId` once PlayFab is
+id from `Users.GetLoggedInUser()`, turns it into the org-scoped id with
+`Users.GetOrgScopedID()`, and sends that to `LinkMetaId` once PlayFab is
 logged in. It makes its own object at start, so no scene edit is needed.
+The org-scoped id is the id the website gets from account linking, so the two
+sides match.
 The colour it sends with the link is the colour saved on that device
 (`PlayerPrefs` key `Colour`), so the website shows the colour of the last save.
 
