@@ -2,6 +2,9 @@
 
 Static site for MONKEY EARTH. No build step. It works on Vercel and on GitHub Pages as it is.
 
+- Live site: https://monkey-earth-website.vercel.app
+- Repository: https://github.com/phoenicvr/monkey-earth-website
+
 ## Files
 
 ```
