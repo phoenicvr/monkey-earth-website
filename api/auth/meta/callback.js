@@ -16,7 +16,8 @@ module.exports = async function (request, response) {
     const payload = lib.bodyOf(request).payload;
     const link = lib.parseSsoPayload(payload);
 
-    if (!link || !link.code || !link.orgScopedId) {
+    // The code is required. The user id comes from the answer, or from /me.
+    if (!link || !link.code) {
       lib.sendJson(response, 400, { error: "The Meta sign in answer could not be read. Please sign in again." });
       return;
     }
@@ -26,8 +27,22 @@ module.exports = async function (request, response) {
 
     response.setHeader("Set-Cookie", lib.sessionCookie(session, lib.isSecure(request)));
 
-    const profile = await lib.loadProfile(session);
-    lib.sendJson(response, 200, profile);
+    try {
+      const profile = await lib.loadProfile(session);
+      lib.sendJson(response, 200, profile);
+    } catch (error) {
+      // The sign in worked and the cookie is set. Only the game data is missing,
+      // so the page can ask again without a new Meta sign in.
+      console.error("[account] profile read after sign in failed:", error && error.message);
+      lib.sendJson(response, 200, {
+        signedIn: true,
+        linked: false,
+        reason: "profile_failed",
+        message: "Meta signed you in, but the player data could not be read: " +
+          ((error && error.message) || "no answer") + " Use Check again.",
+        meta: meta
+      });
+    }
   } catch (error) {
     lib.sendError(response, error);
   }

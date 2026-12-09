@@ -128,7 +128,7 @@ function parseSsoPayload(raw) {
     if (value && typeof value === "object" && value.code) {
       return {
         code: String(value.code),
-        orgScopedId: String(value["org-scoped_id"] || value.org_scoped_id || "")
+        orgScopedId: String(value["org-scoped_id"] || value.org_scoped_id || value.user_id || "")
       };
     }
   }
@@ -136,7 +136,21 @@ function parseSsoPayload(raw) {
   return null;
 }
 
+// The error text of a Meta answer, or an empty string.
+function metaMessage(body) {
+  if (!body) return "";
+  if (body.error_description) return String(body.error_description);
+  if (body.error && typeof body.error === "string") return body.error;
+  if (body.error && body.error.message) return String(body.error.message);
+  if (body.error && body.error.type) return String(body.error.type);
+  return "";
+}
+
 // Code -> OAuth token -> the user's org-scoped id and alias.
+//
+// The id comes from the sign in answer (org_scoped_id), because that is the
+// same org-scoped id the game reads from the Meta SDK. /me is asked only for
+// the alias, so a missing field there can not stop the sign in.
 async function exchangeMetaCode(code, orgScopedId) {
   const appId = requireEnv("META_APP_ID");
   const appSecret = requireEnv("META_APP_SECRET");
@@ -144,34 +158,51 @@ async function exchangeMetaCode(code, orgScopedId) {
   const tokenQuery = new URLSearchParams({
     code: code,
     access_token: "OC|" + appId + "|" + appSecret,
-    org_scoped_id: orgScopedId
+    org_scoped_id: orgScopedId || ""
   });
 
   const tokenResponse = await fetch("https://graph.oculus.com/sso_authorize_code?" + tokenQuery.toString(), {
     method: "POST"
   });
   const token = await readJson(tokenResponse);
+  const accessToken = token ? (token.oauth_token || token.access_token || "") : "";
 
-  if (!tokenResponse.ok || !token || !token.oauth_token) {
-    throw httpError(502, "Meta did not accept the sign in code.");
+  if (!tokenResponse.ok || !accessToken) {
+    const reason = metaMessage(token) || ("HTTP " + tokenResponse.status);
+    console.error("[account] Meta token exchange failed:", reason, JSON.stringify(token));
+    throw httpError(502, "Meta did not accept the sign in code. (" + reason + ")");
   }
 
-  const meQuery = new URLSearchParams({
-    access_token: token.oauth_token,
-    fields: "id,alias"
-  });
+  let alias = "";
+  let meId = "";
 
-  const meResponse = await fetch("https://graph.oculus.com/me?" + meQuery.toString());
-  const me = await readJson(meResponse);
+  try {
+    const meQuery = new URLSearchParams({
+      access_token: accessToken,
+      fields: "id,alias"
+    });
 
-  if (!meResponse.ok || !me || !me.id) {
-    throw httpError(502, "Meta did not return the account id.");
+    const meResponse = await fetch("https://graph.oculus.com/me?" + meQuery.toString());
+    const me = await readJson(meResponse);
+
+    if (meResponse.ok && me && !me.error) {
+      meId = me.id !== undefined && me.id !== null ? String(me.id) : "";
+      alias = me.alias ? String(me.alias) : (me.name ? String(me.name) : "");
+    } else {
+      console.warn("[account] Meta /me gave no id and alias:",
+        metaMessage(me) || ("HTTP " + meResponse.status), JSON.stringify(me));
+    }
+  } catch (error) {
+    console.warn("[account] Meta /me failed:", error && error.message);
   }
 
-  return {
-    id: String(me.id || orgScopedId),
-    alias: me.alias ? String(me.alias) : ""
-  };
+  const id = String(orgScopedId || meId || "");
+  if (!id) {
+    console.error("[account] Meta returned no user id. /me gave:", JSON.stringify({ id: meId, alias: alias }));
+    throw httpError(502, "Meta returned no user id. Check META_APP_ID and META_APP_SECRET in Vercel.");
+  }
+
+  return { id: id, alias: alias };
 }
 
 // ---------------------------------------------------------------- session

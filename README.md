@@ -56,7 +56,10 @@ The flow is the Meta account linking flow:
    fragment.
 3. `account.js` sends that fragment to `/api/auth/meta/callback`. The server
    swaps the code for an OAuth token (`graph.oculus.com/sso_authorize_code`),
-   reads the Meta user id (`graph.oculus.com/me`), and sets a signed cookie.
+   takes the Meta user id from the answer (`org-scoped_id`), asks
+   `graph.oculus.com/me` for the alias, and sets a signed cookie. If `/me`
+   gives no id, the `org-scoped_id` is used, and if `/me` fails the sign in
+   still works.
 4. The server finds the PlayFab player: it reads the Title Data index
    `MetaId_<meta id>` that the game's CloudScript writes, then checks the
    Player Read-Only Data key `MetaId` again before it shows anything.
