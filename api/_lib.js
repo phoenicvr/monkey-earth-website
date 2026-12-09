@@ -1,0 +1,493 @@
+"use strict";
+
+// Shared server helpers for the account pages.
+//   Meta account linking .... https://auth.oculus.com/sso -> graph.oculus.com
+//   PlayFab ................. Admin API with the title secret key
+// The browser never sees the secret key or the Meta app secret.
+
+const crypto = require("crypto");
+
+const SESSION_COOKIE = "me_account";
+const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+
+// Player Read-Only Data keys. The game writes them through CloudScript only.
+const KEYS = {
+  metaId: "MetaId",
+  metaIndexPrefix: "MetaId_",
+  role: "Player_Role",
+  inventory: "Player_Inventory",
+  catalog: "Catalog",
+  colours: ["Player_Colour", "Player_Color", "PlayerColor", "Colour"]
+};
+
+function httpError(status, message) {
+  const error = new Error(message);
+  error.status = status;
+  return error;
+}
+
+function requireEnv(name) {
+  const value = process.env[name];
+  if (!value) throw httpError(500, "The server is missing the " + name + " setting.");
+  return value;
+}
+
+async function readJson(response) {
+  try {
+    return await response.json();
+  } catch (error) {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- PlayFab
+
+// One Admin API call. PlayFab answers with code 200 on success and an error
+// code (HTTP 4xx) on failure.
+async function playfab(api, body) {
+  const titleId = requireEnv("PLAYFAB_TITLE_ID");
+  const secretKey = requireEnv("PLAYFAB_SECRET_KEY");
+
+  const response = await fetch("https://" + titleId + ".playfabapi.com/" + api, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-SecretKey": secretKey
+    },
+    body: JSON.stringify(body || {})
+  });
+
+  const json = await readJson(response);
+  if (!response.ok || !json || (json.code !== undefined && json.code !== 200)) {
+    const message = (json && (json.errorMessage || json.error)) ||
+      ("PlayFab " + api + " failed with HTTP " + response.status);
+    const error = httpError(502, message);
+    error.playfabCode = json && json.errorCode;
+    throw error;
+  }
+
+  return json.data || {};
+}
+
+// A request whose failure must not stop the page (ban list, catalog, ...).
+async function soft(promise) {
+  try {
+    return await promise;
+  } catch (error) {
+    console.warn("[account] optional request failed:", error && error.message);
+    return null;
+  }
+}
+
+// The game's CloudScript keeps one Title Data key per Meta id:
+// "MetaId_<meta id>" -> PlayFab id. PlayFab has no search over player data,
+// so this index is the lookup and the Read-Only MetaId is the check.
+async function findPlayFabId(metaId) {
+  if (!metaId) return "";
+  const key = KEYS.metaIndexPrefix + metaId;
+  const result = await playfab("Admin/GetTitleData", { Keys: [key] });
+  const value = result && result.Data ? result.Data[key] : "";
+  return value ? String(value) : "";
+}
+
+// ---------------------------------------------------------------- Meta
+
+// The login URL. The redirect URI must be registered in the Developer
+// Dashboard (Team > SSO).
+function metaAuthorizeUrl(origin) {
+  const organizationId = requireEnv("META_ORGANIZATION_ID");
+  const redirectUri = process.env.META_SSO_REDIRECT_URI || origin + "/account";
+
+  const query = new URLSearchParams({
+    redirect_uri: redirectUri,
+    organization_id: organizationId
+  });
+
+  return "https://auth.oculus.com/sso/?" + query.toString();
+}
+
+// Meta sends the code and the org-scoped id back in the URL fragment as
+// base64 JSON. The docs show a short number in front of the JSON, so every
+// offset is tried until one decodes to an object with a code.
+function parseSsoPayload(raw) {
+  const text = String(raw || "").replace(/^#/, "").trim();
+  if (!text) return null;
+
+  const limit = Math.min(text.length, 64);
+  for (let offset = 0; offset < limit; offset++) {
+    const slice = text.slice(offset).replace(/-/g, "+").replace(/_/g, "/");
+    const padded = slice + "=".repeat((4 - (slice.length % 4)) % 4);
+
+    let value = null;
+    try {
+      value = JSON.parse(Buffer.from(padded, "base64").toString("utf8"));
+    } catch (error) {
+      continue;
+    }
+
+    if (value && typeof value === "object" && value.code) {
+      return {
+        code: String(value.code),
+        orgScopedId: String(value["org-scoped_id"] || value.org_scoped_id || "")
+      };
+    }
+  }
+
+  return null;
+}
+
+// Code -> OAuth token -> the user's org-scoped id and alias.
+async function exchangeMetaCode(code, orgScopedId) {
+  const appId = requireEnv("META_APP_ID");
+  const appSecret = requireEnv("META_APP_SECRET");
+
+  const tokenQuery = new URLSearchParams({
+    code: code,
+    access_token: "OC|" + appId + "|" + appSecret,
+    org_scoped_id: orgScopedId
+  });
+
+  const tokenResponse = await fetch("https://graph.oculus.com/sso_authorize_code?" + tokenQuery.toString(), {
+    method: "POST"
+  });
+  const token = await readJson(tokenResponse);
+
+  if (!tokenResponse.ok || !token || !token.oauth_token) {
+    throw httpError(502, "Meta did not accept the sign in code.");
+  }
+
+  const meQuery = new URLSearchParams({
+    access_token: token.oauth_token,
+    fields: "id,alias"
+  });
+
+  const meResponse = await fetch("https://graph.oculus.com/me?" + meQuery.toString());
+  const me = await readJson(meResponse);
+
+  if (!meResponse.ok || !me || !me.id) {
+    throw httpError(502, "Meta did not return the account id.");
+  }
+
+  return {
+    id: String(me.id || orgScopedId),
+    alias: me.alias ? String(me.alias) : ""
+  };
+}
+
+// ---------------------------------------------------------------- session
+
+function sessionSecret() {
+  return requireEnv("ACCOUNT_SESSION_SECRET");
+}
+
+function signSession(data) {
+  const body = Buffer.from(JSON.stringify(data)).toString("base64url");
+  const mac = crypto.createHmac("sha256", sessionSecret()).update(body).digest("base64url");
+  return body + "." + mac;
+}
+
+function verifySession(token) {
+  const text = String(token || "");
+  const dot = text.lastIndexOf(".");
+  if (dot < 1) return null;
+
+  const body = text.slice(0, dot);
+  const mac = text.slice(dot + 1);
+  const expected = crypto.createHmac("sha256", sessionSecret()).update(body).digest("base64url");
+
+  const a = Buffer.from(mac);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+  try {
+    const data = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    return data && data.id ? data : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function readCookie(request, name) {
+  const header = (request.headers && request.headers.cookie) || "";
+  const parts = header.split(";");
+
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    if (part.slice(0, eq).trim() === name) return decodeURIComponent(part.slice(eq + 1).trim());
+  }
+
+  return "";
+}
+
+function isSecure(request) {
+  const proto = String((request.headers && request.headers["x-forwarded-proto"]) || "").split(",")[0];
+  const host = String((request.headers && request.headers.host) || "");
+  return proto === "https" || (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) && host.length > 0);
+}
+
+function sessionCookie(data, secure) {
+  return SESSION_COOKIE + "=" + signSession(data) +
+    "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + SESSION_MAX_AGE +
+    (secure ? "; Secure" : "");
+}
+
+function clearSessionCookie(secure) {
+  return SESSION_COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : "");
+}
+
+function readSession(request) {
+  return verifySession(readCookie(request, SESSION_COOKIE));
+}
+
+// ---------------------------------------------------------------- profile
+
+function recordValue(records, key) {
+  const record = records ? records[key] : null;
+  if (!record) return "";
+  if (typeof record === "string") return record;
+  return record.Value ? String(record.Value) : "";
+}
+
+function channel(value) {
+  const number = Number(value);
+  if (!isFinite(number)) return null;
+  const scaled = number <= 1 ? number * 255 : number;
+  return Math.max(0, Math.min(255, Math.round(scaled)));
+}
+
+function toHex(r, g, b) {
+  return "#" + [r, g, b].map(function (part) {
+    return part.toString(16).padStart(2, "0");
+  }).join("");
+}
+
+// Colour is saved by the game as Unity JSON: {"r":1,"g":0.5,"b":0.2,"a":1}.
+// Hex and "r,g,b" are accepted too.
+function parseColour(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return null;
+
+  let r = null;
+  let g = null;
+  let b = null;
+
+  if (/^#?[0-9a-f]{6}$/i.test(text)) {
+    const hex = text.replace("#", "");
+    r = parseInt(hex.slice(0, 2), 16);
+    g = parseInt(hex.slice(2, 4), 16);
+    b = parseInt(hex.slice(4, 6), 16);
+  } else {
+    let value = null;
+    try {
+      value = JSON.parse(text);
+    } catch (error) {
+      value = null;
+    }
+
+    if (value && typeof value === "object") {
+      r = channel(value.r);
+      g = channel(value.g);
+      b = channel(value.b);
+    } else {
+      const parts = text.split(",");
+      if (parts.length >= 3) {
+        r = channel(parts[0]);
+        g = channel(parts[1]);
+        b = channel(parts[2]);
+      }
+    }
+  }
+
+  if (r === null || g === null || b === null) return null;
+
+  return { hex: toHex(r, g, b), r: r, g: g, b: b };
+}
+
+function buildItems(inventoryJson, titleData) {
+  let inventory = null;
+  try {
+    inventory = JSON.parse(inventoryJson || "");
+  } catch (error) {
+    inventory = null;
+  }
+
+  let catalog = null;
+  try {
+    catalog = JSON.parse((titleData && titleData[KEYS.catalog]) || "");
+  } catch (error) {
+    catalog = null;
+  }
+
+  const byId = new Map();
+  const definitions = catalog && Array.isArray(catalog.items) ? catalog.items : [];
+  definitions.forEach(function (item) {
+    if (item && item.id) byId.set(String(item.id).toLowerCase(), item);
+  });
+
+  const entries = inventory && Array.isArray(inventory.items) ? inventory.items : [];
+
+  return entries
+    .filter(function (entry) { return entry && entry.itemId; })
+    .map(function (entry) {
+      const definition = byId.get(String(entry.itemId).toLowerCase()) || {};
+      return {
+        id: String(entry.itemId),
+        name: definition.displayName ? String(definition.displayName) : String(entry.itemId),
+        description: definition.description ? String(definition.description) : "",
+        itemClass: definition.itemClass ? String(definition.itemClass) : "",
+        count: Number(entry.count) || 0,
+        acquiredAt: entry.acquiredAt ? String(entry.acquiredAt) : ""
+      };
+    })
+    .sort(function (a, b) { return a.name.localeCompare(b.name); });
+}
+
+function buildBans(banData) {
+  const bans = Array.isArray(banData) ? banData : [];
+
+  return bans.map(function (ban) {
+    return {
+      active: ban.Active === true,
+      reason: ban.Reason ? String(ban.Reason) : "",
+      created: ban.Created ? String(ban.Created) : "",
+      expires: ban.Expires ? String(ban.Expires) : ""
+    };
+  }).sort(function (a, b) {
+    return String(b.created).localeCompare(String(a.created));
+  });
+}
+
+// Reads the account behind the signed in Meta user. Read only: no write
+// call is made from the website.
+async function loadProfile(session) {
+  const meta = { id: String(session.id), alias: session.alias ? String(session.alias) : "" };
+  const playFabId = await findPlayFabId(meta.id);
+
+  if (!playFabId) {
+    return {
+      signedIn: true,
+      linked: false,
+      reason: "no_account",
+      message: "No game account is linked to this Meta account yet. Start MONKEY EARTH on your Quest once, then sign in here again.",
+      meta: meta
+    };
+  }
+
+  const results = await Promise.all([
+    soft(playfab("Admin/GetUserAccountInfo", { PlayFabId: playFabId })),
+    soft(playfab("Admin/GetUserReadOnlyData", {
+      PlayFabId: playFabId,
+      Keys: [KEYS.metaId, KEYS.role, KEYS.inventory].concat(KEYS.colours)
+    })),
+    soft(playfab("Admin/GetUserBans", { PlayFabId: playFabId })),
+    soft(playfab("Admin/GetTitleData", { Keys: [KEYS.catalog] }))
+  ]);
+
+  const info = results[0];
+  const readOnly = results[1];
+  const banResult = results[2];
+  const catalogResult = results[3];
+
+  const records = readOnly ? readOnly.Data : null;
+  const dataMetaId = recordValue(records, KEYS.metaId);
+
+  // The Read-Only MetaId is the source of truth. An index entry alone is not
+  // enough to show an account.
+  if (!dataMetaId || dataMetaId !== meta.id) {
+    return {
+      signedIn: true,
+      linked: false,
+      reason: "meta_id_missing",
+      message: "The game has not saved this Meta account yet. Start MONKEY EARTH on your Quest once, then sign in here again.",
+      meta: meta
+    };
+  }
+
+  const user = info && info.UserInfo ? info.UserInfo : {};
+  const titleInfo = user.TitleInfo || {};
+
+  let colour = null;
+  for (let i = 0; i < KEYS.colours.length && !colour; i++) {
+    const raw = recordValue(records, KEYS.colours[i]);
+    if (raw) colour = parseColour(raw);
+  }
+
+  const items = buildItems(recordValue(records, KEYS.inventory), catalogResult ? catalogResult.Data : null);
+  const bans = buildBans(banResult ? banResult.BanData : null);
+  const activeBan = bans.find(function (ban) { return ban.active; }) || null;
+
+  return {
+    signedIn: true,
+    linked: true,
+    meta: meta,
+    account: {
+      playFabId: playFabId,
+      name: titleInfo.DisplayName ? String(titleInfo.DisplayName) : "",
+      role: recordValue(records, KEYS.role),
+      created: user.Created ? String(user.Created) : "",
+      lastLogin: user.LastLogin ? String(user.LastLogin) : ""
+    },
+    colour: colour,
+    banned: !!activeBan,
+    activeBan: activeBan,
+    bans: bans,
+    items: items,
+    itemCount: items.reduce(function (total, item) { return total + item.count; }, 0)
+  };
+}
+
+// ---------------------------------------------------------------- handler
+
+function sendJson(response, status, body) {
+  response.status(status);
+  response.setHeader("Content-Type", "application/json; charset=utf-8");
+  response.setHeader("Cache-Control", "no-store");
+  response.end(JSON.stringify(body));
+}
+
+function sendError(response, error) {
+  const status = (error && error.status) || 500;
+  const message = (error && error.message) || "Something went wrong.";
+  if (status >= 500) console.error("[account]", message);
+  sendJson(response, status, { error: message });
+}
+
+function bodyOf(request) {
+  if (!request.body) return {};
+  if (typeof request.body === "string") {
+    try {
+      return JSON.parse(request.body);
+    } catch (error) {
+      return {};
+    }
+  }
+  return request.body;
+}
+
+function originOf(request) {
+  const proto = String((request.headers && request.headers["x-forwarded-proto"]) || "https").split(",")[0];
+  const host = String((request.headers && request.headers.host) || "");
+  return proto + "://" + host;
+}
+
+module.exports = {
+  KEYS: KEYS,
+  playfab: playfab,
+  findPlayFabId: findPlayFabId,
+  metaAuthorizeUrl: metaAuthorizeUrl,
+  parseSsoPayload: parseSsoPayload,
+  exchangeMetaCode: exchangeMetaCode,
+  signSession: signSession,
+  verifySession: verifySession,
+  sessionCookie: sessionCookie,
+  clearSessionCookie: clearSessionCookie,
+  readSession: readSession,
+  isSecure: isSecure,
+  loadProfile: loadProfile,
+  sendJson: sendJson,
+  sendError: sendError,
+  bodyOf: bodyOf,
+  originOf: originOf
+};

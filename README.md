@@ -1,6 +1,7 @@
 # MONKEY EARTH — website
 
-Static site for MONKEY EARTH. No build step. It works on Vercel and on GitHub Pages as it is.
+Static site for MONKEY EARTH, plus the small serverless API that runs the Meta
+account login. It works on Vercel as it is.
 
 - Live site: https://monkey-earth-website.vercel.app
 - Repository: https://github.com/phoenicvr/monkey-earth-website
@@ -10,10 +11,20 @@ Static site for MONKEY EARTH. No build step. It works on Vercel and on GitHub Pa
 ```
 website/
 ├── index.html          landing page
+├── account.html        Meta sign in and read only player profile
 ├── privacy.html        Privacy Policy
 ├── terms.html          Terms of Service
 ├── styles.css          all styles
 ├── main.js             menu, header state, scroll reveal
+├── account.js          Meta sign in answer, profile rendering
+├── api/                Vercel functions (server side)
+│   ├── _lib.js         Meta and PlayFab calls, session cookie, profile
+│   ├── profile.js      GET  /api/profile
+│   └── auth/
+│       ├── logout.js   POST /api/auth/logout
+│       └── meta/
+│           ├── start.js     GET  /api/auth/meta/start
+│           └── callback.js  POST /api/auth/meta/callback
 ├── vercel.json         Vercel config (clean URLs, headers, asset caching)
 └── assets/             logo, globe mark, favicons
 ```
@@ -32,13 +43,68 @@ python -m http.server 4321
 
 Then open http://127.0.0.1:4321
 
+A plain file server has no `/api` functions, so the account page shows a note
+instead of the sign in button. Use `vercel dev` to run the API locally.
+
+## Account login ("Login with Meta")
+
+The flow is the Meta account linking flow:
+
+1. The user clicks **Login with Meta**. `/api/auth/meta/start` sends them to
+   `https://auth.oculus.com/sso/?redirect_uri=...&organization_id=...`.
+2. Meta signs them in and sends them back to `/account` with a code in the URL
+   fragment.
+3. `account.js` sends that fragment to `/api/auth/meta/callback`. The server
+   swaps the code for an OAuth token (`graph.oculus.com/sso_authorize_code`),
+   reads the Meta user id (`graph.oculus.com/me`), and sets a signed cookie.
+4. The server finds the PlayFab player: it reads the Title Data index
+   `MetaId_<meta id>` that the game's CloudScript writes, then checks the
+   Player Read-Only Data key `MetaId` again before it shows anything.
+5. The page shows the name, PlayFab ID, colour, role, items and ban status.
+   Every call is read only. The website never writes to PlayFab.
+
+### Settings (Vercel → Project → Settings → Environment Variables)
+
+| Name | What it is |
+| --- | --- |
+| `META_APP_ID` | App ID from the Meta Developer Dashboard (Development → API) |
+| `META_APP_SECRET` | App secret from the same page |
+| `META_ORGANIZATION_ID` | Your Meta Quest organization ID |
+| `PLAYFAB_TITLE_ID` | PlayFab title ID |
+| `PLAYFAB_SECRET_KEY` | PlayFab title secret key (Game Manager → Title settings → Secret Keys) |
+| `ACCOUNT_SESSION_SECRET` | Any long random string; it signs the login cookie |
+| `META_SSO_REDIRECT_URI` | Optional. Defaults to `https://<your domain>/account` |
+
+### Meta Developer Dashboard
+
+1. Open the app, then **Team → SSO**.
+2. Submit your login URI: `https://<your domain>/account`.
+   It must be exactly the URL of the account page.
+3. Make sure the app can use account linking for its whole audience
+   (the Data Use Checkup must be complete).
+
+### PlayFab
+
+1. Upload `CloudScript/AccountCloudScript.js` into the same live CloudScript
+   revision as `EconomyCloudScript.js` and `ModerationCloudScript.js`.
+2. Nothing else is needed. The handler `LinkMetaId` writes the Read-Only Data
+   key `MetaId`, the colour, and the `MetaId_<meta id>` index.
+
+### Game
+
+`MetaAccountLink.cs` starts the Meta SDK on a Quest build, gets the Meta user
+id from `Users.GetLoggedInUser()`, and sends it to `LinkMetaId` once PlayFab is
+logged in. It makes its own object at start, so no scene edit is needed.
+The colour it sends with the link is the colour saved on that device
+(`PlayerPrefs` key `Colour`), so the website shows the colour of the last save.
+
 ## Deploy on Vercel
 
 1. Push this folder to GitHub.
 2. In Vercel, choose **Add New → Project** and import the repository.
 3. Set **Root Directory** to `website`.
 4. Framework preset: **Other**. Build command: none. Output directory: `.`
-5. Deploy.
+5. Add the settings above, then deploy.
 
 ## Deploy on GitHub Pages
 
@@ -47,10 +113,12 @@ Then open http://127.0.0.1:4321
 3. Source: **Deploy from a branch**, branch `main`, folder `/website`.
 4. Save.
 
+GitHub Pages serves static files only. The account page needs the Vercel API.
+
 ## Things to update
 
 - **Store link.** The "Play on Meta Quest" and "Play in VR" buttons open the Meta Horizon Store page:
   `https://www.meta.com/en-gb/experiences/monkey-earth/1535874816266509/`
-  If the store URL changes, update the button `href` in `index.html`, `privacy.html` and `terms.html`.
+  If the store URL changes, update the button `href` in `index.html`, `privacy.html`, `terms.html` and `account.html`.
 - **Email address.** `zavenvr@gmail.com` is used in the footer and the Play section.
 - **Open Graph image.** To show a preview card on social sites, add `og:image` with a full URL.

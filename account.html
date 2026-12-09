@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account — MONKEY EARTH</title>
+<meta name="description" content="Sign in with Meta to see your MONKEY EARTH player data: PlayFab ID, name, colour, items and ban status.">
+<meta name="theme-color" content="#040c12">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="MONKEY EARTH home">
+      <img class="brand-mark" src="assets/mark-alpha.png" alt="" width="512" height="512">
+      <span class="brand-name">Monkey <em>Earth</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="index.html#planet">The planet</a>
+      <a href="index.html#movement">Movement</a>
+      <a href="index.html#play">Play</a>
+      <a href="privacy.html">Legal</a>
+      <a class="btn btn-primary btn-sm" href="https://www.meta.com/en-gb/experiences/monkey-earth/1535874816266509/" target="_blank" rel="noopener">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6a2 2 0 0 1-2 2h-4.5l-2.5-2.5-2.5 2.5H5a2 2 0 0 1-2-2Z"/><path d="M8 12h.01M16 12h.01"/></svg>
+        Play in VR
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="section account">
+    <div class="container">
+
+      <div class="account-head">
+        <p class="eyebrow">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          Account
+        </p>
+        <h1>Your MONKEY EARTH account</h1>
+        <p class="section-lede">
+          Sign in with the Meta account you use on your Quest. This page shows the data the game
+          keeps for you. It is read only.
+        </p>
+      </div>
+
+      <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+
+      <div class="account-panel" id="account-login" hidden>
+        <h2>Sign in to see your data</h2>
+        <p>
+          Use the same Meta account that is signed in on your Quest. We use it only to find your
+          game account and to show the data below.
+        </p>
+        <ul class="account-points">
+          <li>Your PlayFab ID, name and colour</li>
+          <li>The items you own</li>
+          <li>Your ban status</li>
+        </ul>
+        <div class="account-actions">
+          <a class="btn btn-meta" href="/api/auth/meta/start">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 8.5C4.3 8.5 2.8 10.1 2.8 12s1.5 3.5 3.6 3.5c3.6 0 4.6-7 8.2-7 2.1 0 3.6 1.6 3.6 3.5s-1.5 3.5-3.6 3.5c-3.6 0-4.6-7-8.2-7Z"/></svg>
+            Login with Meta
+          </a>
+          <a class="btn btn-ghost" href="index.html">Back to the site</a>
+        </div>
+        <p class="account-note">
+          Your Meta account is used to find the <code>MetaId</code> saved in your player data.
+          See the <a href="privacy.html">Privacy Policy</a>.
+        </p>
+      </div>
+
+      <div class="account-panel" id="account-profile" hidden>
+        <div class="profile-top">
+          <span class="profile-swatch" id="profile-swatch" aria-hidden="true"></span>
+          <div class="profile-identity">
+            <h2 id="profile-name">—</h2>
+            <p class="profile-alias" id="profile-meta">—</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="account-logout" type="button">Sign out</button>
+        </div>
+
+        <div class="ban-banner" id="profile-ban" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>
+          <span id="profile-ban-text"></span>
+        </div>
+
+        <dl class="stat-grid">
+          <div class="stat">
+            <dt>PlayFab ID</dt>
+            <dd id="profile-playfab">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Colour</dt>
+            <dd id="profile-colour">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Role</dt>
+            <dd id="profile-role">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Items</dt>
+            <dd id="profile-items-count">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Joined</dt>
+            <dd id="profile-created">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Last seen</dt>
+            <dd id="profile-lastseen">—</dd>
+          </div>
+        </dl>
+
+        <h2 class="profile-sub">Your items</h2>
+        <ul class="item-list" id="profile-items"></ul>
+        <p class="account-note" id="profile-items-note" hidden>You do not own any items yet.</p>
+
+        <p class="account-note">
+          This page reads your player data only. It cannot change your account, your items or your
+          ban status. A change on the site never reaches the game.
+        </p>
+      </div>
+
+      <div class="account-panel" id="account-unlinked" hidden>
+        <h2>No game account linked yet</h2>
+        <p id="account-unlinked-text">
+          Start MONKEY EARTH on your Quest once, then come back to this page.
+        </p>
+        <p class="account-note">Meta account: <code id="account-unlinked-meta">—</code></p>
+        <div class="account-actions">
+          <button class="btn btn-primary" id="account-retry" type="button">Check again</button>
+          <button class="btn btn-ghost" id="account-signout" type="button">Sign out</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html" aria-label="MONKEY EARTH home">
+        <img class="brand-mark" src="assets/mark-alpha.png" alt="" width="512" height="512">
+        <span class="brand-name">Monkey <em>Earth</em></span>
+      </a>
+      <p class="footer-note">A VR game by Monkey Palm Studios. Explore a 3D Earth with your hands.</p>
+    </div>
+
+    <nav class="footer-col" aria-label="Game">
+      <h2>Game</h2>
+      <a href="index.html#planet">The planet</a>
+      <a href="index.html#movement">Movement</a>
+      <a href="index.html#play">Play</a>
+      <a href="account.html">Account</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="Legal">
+      <h2>Legal</h2>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="mailto:zavenvr@gmail.com">zavenvr@gmail.com</a>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; <span id="year">2026</span> Monkey Palm Studios. All rights reserved.</p>
+    <p>Meta Quest is a trademark of Meta Platforms, Inc.</p>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+<script src="account.js" defer></script>
+</body>
+</html>
