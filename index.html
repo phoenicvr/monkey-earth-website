@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONKEY EARTH — Physically explore the Earth in VR</title>
+<meta name="description" content="MONKEY EARTH is a VR game where you use your hands to push, climb and jump across a 3D Earth. Hand-based locomotion inspired by Gorilla Tag, one movement at a time.">
+<meta name="theme-color" content="#040c12">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MONKEY EARTH">
+<meta property="og:title" content="MONKEY EARTH — Physically explore the Earth in VR">
+<meta property="og:description" content="Use your hands to push, climb and jump across a 3D Earth in VR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="MONKEY EARTH home">
+      <img class="brand-mark" src="assets/mark-alpha.png" alt="" width="512" height="512">
+      <span class="brand-name">Monkey <em>Earth</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="#planet">The planet</a>
+      <a href="#movement">Movement</a>
+      <a href="#play">Play</a>
+      <a href="privacy.html">Legal</a>
+      <a class="btn btn-primary btn-sm" href="https://www.meta.com/en-gb/experiences/monkey-earth/1535874816266509/" target="_blank" rel="noopener">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6a2 2 0 0 1-2 2h-4.5l-2.5-2.5-2.5 2.5H5a2 2 0 0 1-2-2Z"/><path d="M8 12h.01M16 12h.01"/></svg>
+        Play in VR
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <div class="hero-orbits" aria-hidden="true">
+      <span class="orbit orbit-1"></span>
+      <span class="orbit orbit-2"></span>
+      <span class="orbit orbit-3"></span>
+    </div>
+    <div class="container hero-inner">
+      <p class="eyebrow">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/></svg>
+        VR · Hand-based locomotion
+      </p>
+
+      <img class="hero-logo" src="assets/logo-alpha.png" alt="MONKEY EARTH logo: a bright green and blue globe next to the words MONKEY EARTH" width="1280" height="489">
+
+      <h1>Physically explore the Earth in VR</h1>
+      <p class="hero-lede">
+        Use your hands to push yourself across the ground, climb, jump, and move around our planet.
+        Experience the thrill of exploring a 3D Earth in VR, one movement at a time.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://www.meta.com/en-gb/experiences/monkey-earth/1535874816266509/" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6a2 2 0 0 1-2 2h-4.5l-2.5-2.5-2.5 2.5H5a2 2 0 0 1-2-2Z"/><path d="M8 12h.01M16 12h.01"/></svg>
+          Play on Meta Quest
+        </a>
+        <a class="btn btn-ghost" href="#movement">
+          See how you move
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <ul class="chips">
+        <li>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V9a2 2 0 1 1 4 0"/></svg>
+          Hands, not sticks
+        </li>
+        <li>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/></svg>
+          A full 3D Earth
+        </li>
+        <li>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M18 14.2a6 6 0 0 1 3.5 5.8"/></svg>
+          Online multiplayer
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="planet">
+    <div class="container split">
+      <div class="split-copy reveal">
+        <p class="eyebrow">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/></svg>
+          The world
+        </p>
+        <h2>One planet. Everything in reach.</h2>
+        <p>
+          MONKEY EARTH turns real-world geography into a place you can stand on. Push yourself
+          over ridges, slide down into valleys, and keep climbing until the ocean stops you.
+        </p>
+        <ul class="feature-list">
+          <li>
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/></svg></span>
+            <span><strong>A full 3D Earth</strong>Real locations, turned into an explorable world.</span>
+          </li>
+          <li>
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 20 6.5-13 5 8 3-4 4.5 9z"/><path d="M2 20h20"/></svg></span>
+            <span><strong>Real ground height</strong>Climb terrain that follows the shape of the planet.</span>
+          </li>
+          <li>
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>
+            <span><strong>Photoreal detail</strong>Earth imagery and 3D tiles build what you see around you.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="split-visual reveal">
+        <div class="globe-plate">
+          <span class="globe-ring" aria-hidden="true"></span>
+          <span class="globe-ring globe-ring-2" aria-hidden="true"></span>
+          <img src="assets/mark-alpha.png" alt="Green and blue globe" width="512" height="512">
+          <div class="globe-caption">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            Your whole planet, one world
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="movement">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 5 20"/><path d="M16 4l3 16"/><path d="M6.6 9h10.8"/><path d="M5.6 15h12.8"/></svg>
+          Movement
+        </p>
+        <h2>Move with your hands, not a thumbstick</h2>
+        <p class="section-lede">
+          Gorilla Tag-inspired locomotion. Every step, climb and jump comes from what your hands do.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        <article class="card reveal">
+          <span class="icon-tile icon-tile-lg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V9a2 2 0 1 1 4 0"/></svg></span>
+          <h3>Push off</h3>
+          <p>Plant your palms and push. Your hands are the engine, and the ground is the gear.</p>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-tile icon-tile-lg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 5 20"/><path d="M16 4l3 16"/><path d="M6.6 9h10.8"/><path d="M5.6 15h12.8"/></svg></span>
+          <h3>Climb</h3>
+          <p>Grab rock, wall or ledge, then pull yourself up. If you can reach it, you can climb it.</p>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-tile icon-tile-lg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span>
+          <h3>Jump</h3>
+          <p>Swing your hands down and hold on. Then launch up and find the next grip.</p>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-tile icon-tile-lg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 5.3-5.3 2.2 2.2-5.3Z"/></svg></span>
+          <h3>Roam</h3>
+          <p>Move from place to place on the same planet, one push at a time.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="play">
+    <div class="container split split-tight">
+      <div class="split-copy reveal">
+        <p class="eyebrow">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6a2 2 0 0 1-2 2h-4.5l-2.5-2.5-2.5 2.5H5a2 2 0 0 1-2-2Z"/><path d="M8 12h.01M16 12h.01"/></svg>
+          Play
+        </p>
+        <h2>Put the headset on. Start moving.</h2>
+        <p>
+          MONKEY EARTH runs in VR on Meta Quest. Pick a username, join other players, and use your
+          hands to cross the planet.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="mailto:zavenvr@gmail.com?subject=MONKEY%20EARTH">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.8 7 7.2 5.4a1.7 1.7 0 0 0 2 0L20.2 7"/></svg>
+            Ask about the game
+          </a>
+          <a class="btn btn-ghost" href="terms.html">
+            Read the terms
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="split-visual reveal">
+        <div class="spec-card">
+          <div class="spec-row">
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6a2 2 0 0 1-2 2h-4.5l-2.5-2.5-2.5 2.5H5a2 2 0 0 1-2-2Z"/><path d="M8 12h.01M16 12h.01"/></svg></span>
+            <span><span class="spec-label">Platform</span><span class="spec-value">Meta Quest VR</span></span>
+          </div>
+          <div class="spec-row">
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V9a2 2 0 1 1 4 0"/></svg></span>
+            <span><span class="spec-label">Controls</span><span class="spec-value">Your hands</span></span>
+          </div>
+          <div class="spec-row">
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M18 14.2a6 6 0 0 1 3.5 5.8"/></svg></span>
+            <span><span class="spec-label">Players</span><span class="spec-value">Online, with usernames</span></span>
+          </div>
+          <div class="spec-row">
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 4.5 6.5v5.4c0 4.4 3 7.7 7.5 8.6 4.5-.9 7.5-4.2 7.5-8.6V6.5Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
+            <span><span class="spec-label">Age rating</span><span class="spec-value">13 years and older</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html" aria-label="MONKEY EARTH home">
+        <img class="brand-mark" src="assets/mark-alpha.png" alt="" width="512" height="512">
+        <span class="brand-name">Monkey <em>Earth</em></span>
+      </a>
+      <p class="footer-note">A VR game by Monkey Palm Studios. Explore a 3D Earth with your hands.</p>
+    </div>
+
+    <nav class="footer-col" aria-label="Game">
+      <h2>Game</h2>
+      <a href="#planet">The planet</a>
+      <a href="#movement">Movement</a>
+      <a href="#play">Play</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="Legal">
+      <h2>Legal</h2>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="mailto:zavenvr@gmail.com">zavenvr@gmail.com</a>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; <span id="year">2026</span> Monkey Palm Studios. All rights reserved.</p>
+    <p>Meta Quest is a trademark of Meta Platforms, Inc.</p>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
