@@ -1085,6 +1085,19 @@ p { margin: 0 0 1.05em; }
 .countdown.is-red .countdown-dot { background: #ff4d4f; box-shadow: 0 0 0 3px rgba(255, 77, 79, 0.20); }
 .countdown.is-red .countdown-label { color: #ffc4c4; }
 .countdown.is-red .countdown-num { color: #ff4d4f; }
+
+/* Approved / released state: green instead of yellow. */
+.countdown.is-green {
+  background: linear-gradient(90deg, rgba(46, 230, 140, 0.20), rgba(46, 230, 140, 0.05) 46%, rgba(46, 230, 194, 0.13));
+  border-bottom-color: rgba(46, 230, 140, 0.38);
+}
+.countdown.is-green:hover,
+.countdown.is-green:focus-visible {
+  background: linear-gradient(90deg, rgba(46, 230, 140, 0.28), rgba(46, 230, 140, 0.09) 46%, rgba(46, 230, 194, 0.18));
+}
+.countdown.is-green .countdown-dot { background: #2ee68c; box-shadow: 0 0 0 3px rgba(46, 230, 140, 0.20); }
+.countdown.is-green .countdown-label { color: #bbf7d6; }
+.countdown.is-green .countdown-num { color: #2ee68c; }
 .countdown-cta .icon { width: 1em; height: 1em; transition: transform 0.2s ease; }
 .countdown:hover .countdown-cta .icon { transform: translateX(3px); }
 
