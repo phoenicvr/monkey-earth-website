@@ -61,3 +61,50 @@
 
   items.forEach(function (el) { observer.observe(el); });
 })();
+
+// Countdown to the Meta submission: December 11, 2026, 10:00 AM at UTC-7.
+(function () {
+  "use strict";
+
+  var timer = document.querySelector("[data-countdown]");
+  if (!timer) return;
+
+  var bar = timer.closest(".countdown");
+  var label = bar ? bar.querySelector(".countdown-label") : null;
+  var target = new Date("2026-12-11T10:00:00-07:00").getTime();
+  var fields = {
+    days: timer.querySelector('[data-cd="days"]'),
+    hours: timer.querySelector('[data-cd="hours"]'),
+    minutes: timer.querySelector('[data-cd="minutes"]'),
+    seconds: timer.querySelector('[data-cd="seconds"]')
+  };
+
+  function pad(value) {
+    return value < 10 ? "0" + value : String(value);
+  }
+
+  function set(name, value) {
+    if (fields[name]) fields[name].textContent = pad(value);
+  }
+
+  function tick() {
+    var left = target - Date.now();
+
+    if (left <= 0) {
+      ["days", "hours", "minutes", "seconds"].forEach(function (name) { set(name, 0); });
+      if (label) label.textContent = "Submitted to Meta";
+      if (bar) bar.classList.add("is-done");
+      clearInterval(handle);
+      return;
+    }
+
+    var total = Math.floor(left / 1000);
+    set("days", Math.floor(total / 86400));
+    set("hours", Math.floor((total % 86400) / 3600));
+    set("minutes", Math.floor((total % 3600) / 60));
+    set("seconds", total % 60);
+  }
+
+  tick();
+  var handle = setInterval(tick, 1000);
+})();

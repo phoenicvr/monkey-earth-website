@@ -13,6 +13,7 @@
   --text: #e7f6f3;
   --muted: #93b3b5;
   --green: #4ef07c;
+  --yellow: #ffd23f;
   --aqua: #2ee6c2;
   --cyan: #38d7ff;
   --blue: #2b6dff;
@@ -1016,4 +1017,162 @@ p { margin: 0 0 1.05em; }
   .stat-grid { grid-template-columns: 1fr; }
   .profile-top .btn { margin-left: 0; }
   .account-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ---------- Countdown bar ---------- */
+
+.countdown {
+  display: block;
+  position: relative;
+  background: linear-gradient(90deg, rgba(255, 210, 63, 0.16), rgba(255, 210, 63, 0.04) 46%, rgba(46, 230, 194, 0.12));
+  border-bottom: 1px solid rgba(255, 210, 63, 0.30);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+.countdown:hover,
+.countdown:focus-visible {
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(255, 210, 63, 0.24), rgba(255, 210, 63, 0.08) 46%, rgba(46, 230, 194, 0.16));
+}
+.countdown-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  padding-block: 8px;
+}
+.countdown-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.18);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.countdown-label { color: #ffeaa0; font-weight: 500; letter-spacing: 0.04em; }
+.countdown-timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.countdown-cell { display: inline-flex; align-items: baseline; gap: 4px; }
+.countdown-num {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--yellow);
+}
+.countdown-unit {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.countdown-cta { display: inline-flex; align-items: center; gap: 0.35em; color: #c9f5ec; font-weight: 600; }
+.countdown-cta .icon { width: 1em; height: 1em; transition: transform 0.2s ease; }
+.countdown:hover .countdown-cta .icon { transform: translateX(3px); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (max-width: 620px) {
+  .countdown { font-size: 0.76rem; }
+  .countdown-cta { display: none; }
+  .countdown-timer { gap: 8px; }
+  .countdown-num { font-size: 0.9rem; }
+  .countdown-unit { font-size: 0.62rem; }
+}
+
+/* ---------- Status page ---------- */
+
+.status { padding: clamp(48px, 8vw, 104px) 0 clamp(60px, 9vw, 110px); }
+
+.status-card {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: clamp(30px, 6vw, 56px);
+  text-align: center;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 210, 63, 0.28);
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255, 210, 63, 0.10), transparent 62%),
+    linear-gradient(170deg, rgba(12, 36, 44, 0.82), rgba(6, 18, 26, 0.7));
+  box-shadow: var(--shadow);
+}
+
+.spinner {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 26px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(255, 210, 63, 0) 0%, rgba(255, 210, 63, 0.35) 45%, var(--yellow) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0);
+  animation: spin 0.9s linear infinite;
+}
+
+.status-card h1 {
+  margin-bottom: 0.45em;
+  font-size: clamp(1.9rem, 4.4vw, 2.7rem);
+  letter-spacing: 0.01em;
+  color: var(--yellow);
+}
+
+.status-text {
+  margin: 0 auto;
+  max-width: 42ch;
+  font-size: clamp(1.02rem, 1.8vw, 1.16rem);
+  color: var(--text);
+}
+
+.status-meta {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.loading-track {
+  position: relative;
+  width: min(280px, 100%);
+  height: 6px;
+  margin: 28px auto 0;
+  border-radius: 999px;
+  background: rgba(255, 210, 63, 0.16);
+  overflow: hidden;
+}
+.loading-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: var(--yellow);
+  animation: loading 1.5s ease-in-out infinite;
+}
+
+@keyframes loading {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.status-note {
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  color: #7f9ea0;
+  font-size: 0.85rem;
 }
