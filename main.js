@@ -63,6 +63,29 @@
 })();
 
 // Countdown to the Meta submission: December 11, 2026, 10:00 AM at UTC-7.
+// REVIEW_STATUS is the single switch for the banner on every page:
+//   "pending"  = yellow, counting down to COUNTDOWN_TARGET (default)
+//   "approved" = green, stopped, label "Approved: Getting Released.."
+//   "denied"   = red, stopped, label "Denied: Getting Re-Submitted.."
+//   "released" = green, stopped, label "Released: Out now on Meta Quest",
+//                and the Meta store buttons become visible again
+// Muse's email watcher flips only REVIEW_STATUS when Meta's review
+// email arrives. When Zaven says the game is re-submitted, Muse sets
+// REVIEW_STATUS back to "pending" and COUNTDOWN_TARGET to 1.6 days
+// after that moment. The Meta store buttons ("Play in VR", "Play on
+// Meta Quest", "See it on Meta") stay hidden until "released".
+var REVIEW_STATUS = "pending";
+var COUNTDOWN_TARGET = "2026-12-11T10:00:00-07:00";
+
+// Hide the Meta store buttons until the game is released.
+(function () {
+  "use strict";
+  if (REVIEW_STATUS === "released") return;
+  document.querySelectorAll('a[href*="/experiences/monkey-earth/"]').forEach(function (el) {
+    el.style.display = "none";
+  });
+})();
+
 (function () {
   "use strict";
 
@@ -71,7 +94,7 @@
 
   var bar = timer.closest(".countdown");
   var label = bar ? bar.querySelector(".countdown-label") : null;
-  var target = new Date("2026-12-11T10:00:00-07:00").getTime();
+  var target = new Date(COUNTDOWN_TARGET).getTime();
   var fields = {
     days: timer.querySelector('[data-cd="days"]'),
     hours: timer.querySelector('[data-cd="hours"]'),
@@ -85,6 +108,22 @@
 
   function set(name, value) {
     if (fields[name]) fields[name].textContent = pad(value);
+  }
+
+  // Decided states: coloured banner, timer stopped at zero, no counting.
+  if (REVIEW_STATUS === "approved" || REVIEW_STATUS === "denied" || REVIEW_STATUS === "released") {
+    var decidedLabel = REVIEW_STATUS === "approved"
+      ? "Approved: Getting Released.."
+      : REVIEW_STATUS === "denied"
+        ? "Denied: Getting Re-Submitted.."
+        : "Released: Out now on Meta Quest";
+    if (label) label.textContent = decidedLabel;
+    if (bar) {
+      bar.classList.add(REVIEW_STATUS === "denied" ? "is-red" : "is-green");
+      bar.setAttribute("aria-label", "Submission status: " + decidedLabel + " Open the status page.");
+    }
+    ["days", "hours", "minutes", "seconds"].forEach(function (name) { set(name, 0); });
+    return;
   }
 
   function tick() {
