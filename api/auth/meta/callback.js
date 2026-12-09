@@ -12,9 +12,11 @@ module.exports = async function (request, response) {
     return;
   }
 
+  let link = null;
+
   try {
     const payload = lib.bodyOf(request).payload;
-    const link = lib.parseSsoPayload(payload);
+    link = lib.parseSsoPayload(payload);
 
     // The code is required. The user id comes from the answer, or from /me.
     if (!link || !link.code) {
@@ -22,7 +24,10 @@ module.exports = async function (request, response) {
       return;
     }
 
-    const meta = await lib.exchangeMetaCode(link.code, link.orgScopedId);
+    // Every id in the answer is tried, in this order.
+    const ids = [link.orgScopedId, link.userId, link.appScopedId].filter(Boolean);
+
+    const meta = await lib.exchangeMetaCode(link.code, ids);
     const session = { id: meta.id, alias: meta.alias };
 
     response.setHeader("Set-Cookie", lib.sessionCookie(session, lib.isSecure(request)));
@@ -44,6 +49,14 @@ module.exports = async function (request, response) {
       });
     }
   } catch (error) {
-    lib.sendError(response, error);
+    // The field names of the answer help with a Meta error, and they are not secret.
+    const fields = link && link.fields && link.fields.length
+      ? " Sign in answer fields: " + link.fields.join(", ") + "."
+      : "";
+
+    lib.sendError(response, {
+      status: (error && error.status) || 500,
+      message: ((error && error.message) || "Something went wrong.") + fields
+    });
   }
 };

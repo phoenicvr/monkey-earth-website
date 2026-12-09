@@ -128,7 +128,10 @@ function parseSsoPayload(raw) {
     if (value && typeof value === "object" && value.code) {
       return {
         code: String(value.code),
-        orgScopedId: String(value["org-scoped_id"] || value.org_scoped_id || value.user_id || "")
+        orgScopedId: String(value["org-scoped_id"] || value.org_scoped_id || ""),
+        userId: String(value["user_id"] || value.userId || ""),
+        appScopedId: String(value["app_scoped_id"] || value.app_scoped_id || ""),
+        fields: Object.keys(value)
       };
     }
   }
@@ -212,60 +215,60 @@ async function readMetaMe(accessToken) {
 // Code -> OAuth token -> the user's org-scoped id and alias.
 //
 // The org-scoped id is the id the game saves as MetaId, so it is the id that
-// must come back here. Meta does not always accept the id from the sign in
-// answer, so the id of the user is read from the Graph API and tried again.
-async function exchangeMetaCode(code, orgScopedId) {
+// must come back here. Meta can refuse the id from the sign in answer, so each
+// id in the answer is tried, then the org-scoped id of each of them.
+async function exchangeMetaCode(code, ids) {
   const appId = requireEnv("META_APP_ID");
   const appSecret = requireEnv("META_APP_SECRET");
   const appToken = "OC|" + appId + "|" + appSecret;
 
-  const given = String(orgScopedId || "").trim();
+  const list = (Array.isArray(ids) ? ids : [ids])
+    .map(function (id) { return String(id || "").trim(); })
+    .filter(Boolean);
+
+  const tried = [];
   const reasons = [];
 
   let accessToken = "";
   let acceptedId = "";
 
-  // 1. The id from the sign in answer.
-  if (given) {
-    const first = await requestMetaToken(appToken, code, given);
-    if (first.accessToken) {
-      accessToken = first.accessToken;
-      acceptedId = given;
-    } else {
-      reasons.push(first.message);
+  async function tryId(id) {
+    if (!id || tried.indexOf(id) >= 0) return false;
+    tried.push(id);
+
+    const answer = await requestMetaToken(appToken, code, id);
+    if (answer.accessToken) {
+      accessToken = answer.accessToken;
+      acceptedId = id;
+      return true;
     }
+
+    reasons.push(id + ": " + answer.message);
+    return false;
   }
 
-  // 2. The org-scoped id of that user, read with the app credentials.
-  if (!accessToken && given) {
-    const orgScoped = await lookupOrgScopedId(appToken, given);
-
-    if (orgScoped && orgScoped !== given) {
-      const second = await requestMetaToken(appToken, code, orgScoped);
-      if (second.accessToken) {
-        accessToken = second.accessToken;
-        acceptedId = orgScoped;
-      } else {
-        reasons.push(second.message);
-      }
-    }
+  // 1. Every id in the sign in answer: org-scoped, user, app-scoped.
+  for (let i = 0; i < list.length && !accessToken; i++) {
+    await tryId(list[i]);
   }
 
-  // 3. No user id at all. The id then comes from /me.
+  // 2. The org-scoped id of each of those users, read with the app credentials.
+  for (let i = 0; i < list.length && !accessToken; i++) {
+    const orgScoped = await lookupOrgScopedId(appToken, list[i]);
+    if (orgScoped) await tryId(orgScoped);
+  }
+
+  // 3. No id at all. Meta answers that the id is required, which is still a reason.
   if (!accessToken) {
-    const third = await requestMetaToken(appToken, code, "");
-    if (third.accessToken) {
-      accessToken = third.accessToken;
-    } else {
-      reasons.push(third.message);
-    }
+    const last = await requestMetaToken(appToken, code, "");
+    if (last.accessToken) accessToken = last.accessToken;
+    else reasons.push("no id: " + last.message);
   }
 
   if (!accessToken) {
-    const message = reasons.filter(Boolean).join("; ");
+    const message = reasons.join("; ");
     console.error("[account] Meta token exchange failed:", message);
-    throw httpError(502, "Meta did not accept the sign in code. (" + message + "). " +
-      "META_APP_ID, META_APP_SECRET and META_ORGANIZATION_ID must come from the same team.");
+    throw httpError(502, "Meta did not accept the sign in code. (" + message + ")");
   }
 
   const me = await readMetaMe(accessToken);
