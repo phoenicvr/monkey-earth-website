@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040c12">
+  <meta name="robots" content="noindex">
+  <title>Page not found — MONKEY EARTH</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .error-page {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+    }
+    .error-main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 72px 0 88px;
+      text-align: center;
+      overflow: hidden;
+      isolation: isolate;
+      position: relative;
+    }
+    .error-main::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: min(760px, 100vw);
+      aspect-ratio: 1;
+      border: 1px solid rgba(114,232,196,.10);
+      border-radius: 50%;
+      box-shadow: 0 0 0 75px rgba(46,230,194,.025), 0 0 0 150px rgba(56,215,255,.018);
+    }
+    .error-content { width: min(680px, 100%); }
+    .error-globe {
+      width: clamp(112px, 19vw, 170px);
+      margin: 0 auto 26px;
+      filter: drop-shadow(0 0 38px rgba(46,230,194,.34));
+      animation: error-float 6s ease-in-out infinite;
+    }
+    .error-code {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: clamp(5.5rem, 17vw, 10rem);
+      font-weight: 700;
+      line-height: .9;
+      letter-spacing: -.09em;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 12px 34px rgba(46,230,194,.12));
+    }
+    .error-content h1 { margin: 22px 0 12px; }
+    .error-copy {
+      max-width: 48ch;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .error-actions { margin-top: 30px; }
+    .error-hint {
+      margin: 28px 0 0;
+      color: #6f9295;
+      font-size: .84rem;
+    }
+    .error-page .site-footer { margin-top: 0; }
+    @keyframes error-float {
+      0%, 100% { transform: translateY(-5px) rotate(-2deg); }
+      50% { transform: translateY(6px) rotate(2deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .error-globe { animation: none; }
+    }
+  </style>
+</head>
+<body class="error-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="MONKEY EARTH home">
+        <img class="brand-mark" src="assets/mark-alpha.png" alt="" width="512" height="512">
+        <span class="brand-name">Monkey <em>Earth</em></span>
+      </a>
+      <a class="btn btn-primary btn-sm" href="index.html">Back to home</a>
+    </div>
+  </header>
+
+  <main class="error-main" id="main">
+    <div class="container error-content">
+      <img class="error-globe" src="assets/mark-alpha.png" alt="" width="512" height="512">
+      <p class="eyebrow">Looks like you've wandered off</p>
+      <p class="error-code" aria-label="Error 404">404</p>
+      <h1>Well, this is uncharted territory.</h1>
+      <p class="error-copy">We couldn't find the page you were looking for. It might have moved, or maybe this part of the planet hasn't been mapped yet.</p>
+      <div class="hero-actions error-actions">
+        <a class="btn btn-primary" href="index.html">Take me home <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="mailto:zavenvr@gmail.com?subject=Broken%20MONKEY%20EARTH%20link">Report a broken link</a>
+      </div>
+      <p class="error-hint">No worries. There's still a whole Earth to explore.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year">2026</span> Zaven Games Co. All rights reserved.</p>
+      <p>MONKEY EARTH · Explore one movement at a time.</p>
+    </div>
+  </footer>
+</body>
+</html>
