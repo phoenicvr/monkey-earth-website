@@ -63,7 +63,7 @@
 })();
 
 // Keep Meta Store links hidden until the game is released.
-var REVIEW_STATUS = "pending";
+var REVIEW_STATUS = "released";
 (function () {
   "use strict";
   if (REVIEW_STATUS === "released") return;
