@@ -1,357 +1,288 @@
-Skip to content
+MONKEY EARTH
+TERMS OF SERVICE
+Last updated: December 12, 2026
+Zaven Games Co
 
-       Monkey  Earth
+          Welcome to MONKEY EARTH!
 
-       The planet
-       Movement
-       Play
-       Legal
+          These Terms of Service ("Terms") govern your access to and use of MONKEY EARTH ("the Game"), which is developed and published by Zaven Games Co ("we", "us", or "our"), including online features, multiplayer services, and related functionality.
 
-        Play in VR
+          By accessing or using MONKEY EARTH, you agree to these Terms. If you do not agree, you must stop using the game and its services.
 
-          Legal
+1.  Age Requirements
 
-         Terms of Service
+          MONKEY EARTH is intended for users aged 13 years or older.
 
-         Last updated: December 12, 2026 · Zaven Games Co
+          Users under the age of 13 are not permitted to access or use MONKEY EARTH.
 
-           Privacy Policy
-           Terms of Service
+          By using the game, you confirm that you meet the minimum age requirement.
 
-           On this page
+          We reserve the right to restrict access where we have reasonable grounds to believe a user does not meet the age requirement.
 
-              Age Requirements
+2.  User Accounts and Usernames
 
-              User Accounts and Usernames
+          Users may select their own usernames for identification and display within MONKEY EARTH.
 
-              Acceptable Use
+          You agree that your username must not:
 
-              Technological Protection Measures (TPMs)
+          Impersonate another individual, organization, or member of our staff.
 
-              Anti-Cheating and Security Enforcement
+          Contain hateful, discriminatory, or threatening language.
 
-              Intellectual Property
+          Contain sexually explicit or otherwise inappropriate material.
 
-              User-Generated Content (UGC) and Sandbox Building
+          Intentionally mislead or harass other users.
 
-              Cease and Desist Notices
+          We reserve the right to rename, restrict, or remove usernames that violate these Terms.
 
-              Service Availability
+3.  Acceptable Use
 
-              Third-Party Services
+          When using MONKEY EARTH, you agree not to:
 
-              Account Restrictions and Termination
+          Harass, threaten, bully, or intentionally disrupt other players.
 
-              Disclaimer of Warranties
+          Exploit bugs or vulnerabilities to gain an unfair advantage.
 
-              Limitation of Liability
+          Cheat, manipulate gameplay, or interfere with multiplayer functionality.
 
-              Changes to These Terms
+          Disrupt, overload, or intentionally damage our servers or services.
 
-              Governing Law and Jurisdiction
+          Distribute malicious software or attempt to compromise other users.
 
-              Contact Information
+          Evade bans or other enforcement actions.
 
-           Welcome to MONKEY EARTH!
+          Use MONKEY EARTH for unlawful purposes.
 
-           These Terms of Service ("Terms") govern your access to and use of MONKEY EARTH ("the Game"), which is developed and published by Zaven Games Co ("we", "us", or "our"), including online features, multiplayer services, and related functionality.
+          We reserve the right to take appropriate action against users who violate these rules.
 
-           By accessing or using MONKEY EARTH, you agree to these Terms. If you do not agree, you must stop using the game and its services.
+4.  Technological Protection Measures (TPMs)
 
-            1.  Age Requirements
+          MONKEY EARTH may implement Technological Protection Measures ("TPMs") to protect its software, services, intellectual property, servers, and other technical systems.
 
-           MONKEY EARTH is intended for users aged 13 years or older.
+          These measures may include, but are not limited to:
 
-           Users under the age of 13 are not permitted to access or use MONKEY EARTH.
+          Anti-cheat and anti-tampering systems.
 
-           By using the game, you confirm that you meet the minimum age requirement.
+          Authentication and authorization systems.
 
-           We reserve the right to restrict access where we have reasonable grounds to believe a user does not meet the age requirement.
+          Access controls and security restrictions.
 
-            2.  User Accounts and Usernames
+          Server-side verification and integrity checks.
 
-           Users may select their own usernames for identification and display within MONKEY EARTH.
+          Software protections and technical restrictions.
 
-           You agree that your username must not:
+          Ban enforcement and access restrictions.
 
-           Impersonate another individual, organization, or member of our staff.
+          You agree that you will not knowingly:
 
-           Contain hateful, discriminatory, or threatening language.
+          Circumvent, disable, bypass, or interfere with TPMs.
 
-           Contain sexually explicit or otherwise inappropriate material.
+          Modify or manipulate security-related components of MONKEY EARTH.
 
-           Intentionally mislead or harass other users.
+          Reverse engineer, decompile, or disassemble protected components except where expressly permitted by applicable law.
 
-           We reserve the right to rename, restrict, or remove usernames that violate these Terms.
+          Attempt to gain unauthorized access to restricted services, systems, or accounts.
 
-            3.  Acceptable Use
+          Create, distribute, or use tools specifically designed to defeat our security measures.
 
-           When using MONKEY EARTH, you agree not to:
+          Interfere with the intended operation of our anti-cheat or authentication systems.
 
-           Harass, threaten, bully, or intentionally disrupt other players.
+          Nothing in this section prohibits activities that cannot legally be restricted under applicable law.
 
-           Exploit bugs or vulnerabilities to gain an unfair advantage.
+5.  Anti-Cheating and Security Enforcement
 
-           Cheat, manipulate gameplay, or interfere with multiplayer functionality.
+          We reserve the right to investigate suspected cheating, exploitation, unauthorized access, and interference with MONKEY EARTH.
 
-           Disrupt, overload, or intentionally damage our servers or services.
+          Depending on the circumstances, enforcement actions may include:
 
-           Distribute malicious software or attempt to compromise other users.
+          Warnings.
 
-           Evade bans or other enforcement actions.
+          Temporary suspensions.
 
-           Use MONKEY EARTH for unlawful purposes.
+          Permanent account bans.
 
-           We reserve the right to take appropriate action against users who violate these rules.
+          IP bans.
 
-            4.  Technological Protection Measures (TPMs)
+          Removal of access to specific features.
 
-           MONKEY EARTH may implement Technological Protection Measures ("TPMs") to protect its software, services, intellectual property, servers, and other technical systems.
+          Restrictions on access to our online services.
 
-           These measures may include, but are not limited to:
+          We may use automated security systems and manual reviews to identify violations.
 
-           Anti-cheat and anti-tampering systems.
+          We reserve the right to determine appropriate enforcement actions based on the circumstances and available evidence.
 
-           Authentication and authorization systems.
+6.  Intellectual Property
 
-           Access controls and security restrictions.
+          MONKEY EARTH, including its original branding, logos, artwork, software, assets, and other original materials, is protected by applicable intellectual property laws.
 
-           Server-side verification and integrity checks.
+          Unless expressly authorized, you may not:
 
-           Software protections and technical restrictions.
+          Copy or redistribute our proprietary software.
 
-           Ban enforcement and access restrictions.
+          Reproduce or misuse our branding.
 
-           You agree that you will not knowingly:
+          Claim ownership of MONKEY EARTH or its original materials.
 
-           Circumvent, disable, bypass, or interfere with TPMs.
+          Use our intellectual property for unauthorized commercial purposes.
 
-           Modify or manipulate security-related components of MONKEY EARTH.
+          Distribute modified or unauthorized copies of our game.
 
-           Reverse engineer, decompile, or disassemble protected components except where expressly permitted by applicable law.
+          Nothing in these Terms transfers ownership of MONKEY EARTH or its intellectual property to users.
 
-           Attempt to gain unauthorized access to restricted services, systems, or accounts.
+7.  User-Generated Content (UGC) and Sandbox Building
 
-           Create, distribute, or use tools specifically designed to defeat our security measures.
+          MONKEY EARTH may include user-generated content features, including the Sandbox game mode, where players can create structures and other builds using in-game cubes and building tools ("UGC"). UGC may be visible to other players in a room or through other game features.
 
-           Interfere with the intended operation of our anti-cheat or authentication systems.
+          Your content and permission to use it. You retain ownership of the original content you create, to the extent that you own rights in it. You grant Zaven Games Co a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, display, transmit, adapt as technically necessary, and make your UGC available as part of operating, maintaining, moderating, improving, and promoting MONKEY EARTH and its features. This licence includes the right to allow service providers acting for us to process UGC for those purposes. The licence lasts while your UGC is available through the services and for a reasonable period afterward in backups, records, or where retention is legally required. This does not transfer ownership of your UGC to us.
 
-           Nothing in this section prohibits activities that cannot legally be restricted under applicable law.
+          Your responsibility. You are responsible for the UGC you create, place, publish, or share. Only create or share content that you have the right to use and that complies with these Terms and applicable law. Do not include another person's protected work, brand, likeness, or personal information unless you have the necessary permission or legal right.
 
-            5.  Anti-Cheating and Security Enforcement
+          Sandbox building rules. When building with cubes or other Sandbox tools, you must not create, display, or distribute builds, signs, symbols, or arrangements that:
 
-           We reserve the right to investigate suspected cheating, exploitation, unauthorized access, and interference with MONKEY EARTH.
+          Contain sexual, pornographic, sexually suggestive, or otherwise age-inappropriate material.
 
-           Depending on the circumstances, enforcement actions may include:
+          Promote hate, discrimination, extremist movements, harassment, bullying, threats, or targeted abuse.
 
-           Warnings.
+          Depict graphic violence, encourage real-world harm, or glorify abuse or self-harm.
 
-           Temporary suspensions.
+          Promote illegal activity, scams, fraud, malware, or dangerous real-world behaviour.
 
-           Permanent account bans.
+          Reveal or request private information, including real names, addresses, phone numbers, passwords, or account details.
 
-           IP bans.
+          Impersonate another player, a staff member, Zaven Games Co, or another organization.
 
-           Removal of access to specific features.
+          Infringe copyright, trademarks, or other intellectual property rights, or use content you do not have permission to use.
 
-           Restrictions on access to our online services.
+          Are designed to crash, lag, overload, exploit, or disrupt the game, a room, its players, or its services.
 
-           We may use automated security systems and manual reviews to identify violations.
+          Abuse building tools, bypass content restrictions, or intentionally interfere with another player's ability to play.
 
-           We reserve the right to determine appropriate enforcement actions based on the circumstances and available evidence.
+          In addition, do not use builds to block or obstruct spawn points, exits, portals, essential paths, or shared gameplay areas in a disruptive way; trap, target, or grief other players; or deliberately destroy or interfere with another player's work without permission where the game provides protections or expectations against doing so. Do not spam excessive cubes or use building patterns intended to degrade performance.
 
-            6.  Intellectual Property
+          Moderation and removal. We may review, restrict visibility of, edit where technically necessary, reset, or remove UGC that we reasonably believe violates these Terms, creates a safety or technical risk, infringes another person's rights, or negatively affects the experience of other players. We may also restrict Sandbox or other UGC features, remove access to a room, or apply warnings, temporary suspensions, or permanent bans. We are not required to monitor every build or piece of UGC and do not guarantee that all prohibited content will be identified or removed immediately.
 
-           MONKEY EARTH, including its original branding, logos, artwork, software, assets, and other original materials, is protected by applicable intellectual property laws.
+          Reports and cooperation. You may report builds or other UGC that you believe violate these rules using any reporting method made available in the game or by contacting us at monkeyearthvr@gmail.com. Please include enough information to identify the content. You agree to cooperate with reasonable moderation and safety measures.
 
-           Unless expressly authorized, you may not:
+          No endorsement or guarantee. UGC is created by players, not by Zaven Games Co. We do not endorse player-created content and, to the maximum extent permitted by law, are not responsible for UGC posted by users. This does not limit responsibilities that cannot be excluded under applicable law.
 
-           Copy or redistribute our proprietary software.
+          Content availability. UGC may be reset, become unavailable, or be removed due to moderation, technical limitations, maintenance, updates, or changes to the game. Do not rely on the service as the sole storage location for anything you create.
 
-           Reproduce or misuse our branding.
+8.  Cease and Desist Notices
 
-           Claim ownership of MONKEY EARTH or its original materials.
+          MONKEY EARTH and its authorized representatives reserve the right to issue Cease and Desist notices to individuals, organizations, developers, or other parties where there are reasonable grounds to believe that they are engaging in unauthorized or potentially unlawful activities involving MONKEY EARTH.
 
-           Use our intellectual property for unauthorized commercial purposes.
+          This may include, but is not limited to:
 
-           Distribute modified or unauthorized copies of our game.
+          Unauthorized copying or redistribution of MONKEY EARTH.
 
-           Nothing in these Terms transfers ownership of MONKEY EARTH or its intellectual property to users.
+          Unauthorized use of our branding, logos, or copyrighted materials.
 
-            7.  User-Generated Content (UGC) and Sandbox Building
+          Circumvention of applicable technological protection measures.
 
-           MONKEY EARTH may include user-generated content features, including the Sandbox game mode, where players can create structures and other builds using in-game cubes and building tools ("UGC"). UGC may be visible to other players in a room or through other game features.
+          Unauthorized modification or distribution of proprietary software.
 
-            Your content and permission to use it.  You retain ownership of the original content you create, to the extent that you own rights in it. You grant Zaven Games Co a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, display, transmit, adapt as technically necessary, and make your UGC available as part of operating, maintaining, moderating, improving, and promoting MONKEY EARTH and its features. This licence includes the right to allow service providers acting for us to process UGC for those purposes. The licence lasts while your UGC is available through the services and for a reasonable period afterward in backups, records, or where retention is legally required. This does not transfer ownership of your UGC to us.
+          Unauthorized commercial exploitation of our intellectual property.
 
-            Your responsibility.  You are responsible for the UGC you create, place, publish, or share. Only create or share content that you have the right to use and that complies with these Terms and applicable law. Do not include another person's protected work, brand, likeness, or personal information unless you have the necessary permission or legal right.
+          Activities that infringe our applicable intellectual property rights.
 
-            Sandbox building rules.  When building with cubes or other Sandbox tools, you must not create, display, or distribute builds, signs, symbols, or arrangements that:
+          A Cease and Desist notice may request that the recipient immediately or within a specified reasonable period:
 
-           Contain sexual, pornographic, sexually suggestive, or otherwise age-inappropriate material.
+          Stop the identified activity.
 
-           Promote hate, discrimination, extremist movements, harassment, bullying, threats, or targeted abuse.
+          Remove or discontinue the unauthorized material.
 
-           Depict graphic violence, encourage real-world harm, or glorify abuse or self-harm.
+          Stop distributing infringing or unauthorized copies.
 
-           Promote illegal activity, scams, fraud, malware, or dangerous real-world behaviour.
+          Confirm compliance with the notice where reasonably requested.
 
-           Reveal or request private information, including real names, addresses, phone numbers, passwords, or account details.
+          Where appropriate, we reserve the right to pursue additional legal remedies available under applicable law.
 
-           Impersonate another player, a staff member, Zaven Games Co, or another organization.
+          Issuing a Cease and Desist notice does not itself constitute a court judgment or establish that a recipient has committed an offence.
 
-           Infringe copyright, trademarks, or other intellectual property rights, or use content you do not have permission to use.
+9.  Service Availability
 
-           Are designed to crash, lag, overload, exploit, or disrupt the game, a room, its players, or its services.
+          MONKEY EARTH is provided on an availability basis.
 
-           Abuse building tools, bypass content restrictions, or intentionally interfere with another player's ability to play.
+          We do not guarantee that the game, servers, multiplayer functionality, or online services will always be available, uninterrupted, or error-free.
 
-           In addition, do not use builds to block or obstruct spawn points, exits, portals, essential paths, or shared gameplay areas in a disruptive way; trap, target, or grief other players; or deliberately destroy or interfere with another player's work without permission where the game provides protections or expectations against doing so. Do not spam excessive cubes or use building patterns intended to degrade performance.
+          We reserve the right to:
 
-            Moderation and removal.  We may review, restrict visibility of, edit where technically necessary, reset, or remove UGC that we reasonably believe violates these Terms, creates a safety or technical risk, infringes another person's rights, or negatively affects the experience of other players. We may also restrict Sandbox or other UGC features, remove access to a room, or apply warnings, temporary suspensions, or permanent bans. We are not required to monitor every build or piece of UGC and do not guarantee that all prohibited content will be identified or removed immediately.
+          Perform maintenance.
 
-            Reports and cooperation.  You may report builds or other UGC that you believe violate these rules using any reporting method made available in the game or by contacting us at  monkeyearthvr@gmail.com . Please include enough information to identify the content. You agree to cooperate with reasonable moderation and safety measures.
+          Modify or discontinue features.
 
-            No endorsement or guarantee.  UGC is created by players, not by Zaven Games Co. We do not endorse player-created content and, to the maximum extent permitted by law, are not responsible for UGC posted by users. This does not limit responsibilities that cannot be excluded under applicable law.
+          Temporarily suspend services.
 
-            Content availability.  UGC may be reset, become unavailable, or be removed due to moderation, technical limitations, maintenance, updates, or changes to the game. Do not rely on the service as the sole storage location for anything you create.
+          Restrict access for security or operational reasons.
 
-            16.  Cease and Desist Notices
+          Update or modify the game.
 
-           MONKEY EARTH and its authorized representatives reserve the right to issue Cease and Desist notices to individuals, organizations, developers, or other parties where there are reasonable grounds to believe that they are engaging in unauthorized or potentially unlawful activities involving MONKEY EARTH.
+          We are not obligated to maintain any particular feature indefinitely.
 
-           This may include, but is not limited to:
+10.  Third-Party Services
 
-           Unauthorized copying or redistribution of MONKEY EARTH.
+          MONKEY EARTH may use third-party services and technologies to provide its functionality.
 
-           Unauthorized use of our branding, logos, or copyrighted materials.
+          These may include platform providers, authentication services, networking providers, mapping services, and other infrastructure.
 
-           Circumvention of applicable technological protection measures.
+          Your use of third-party services may also be subject to their respective terms and privacy policies.
 
-           Unauthorized modification or distribution of proprietary software.
+          We are not responsible for independent third-party services beyond the responsibilities imposed on us by applicable law.
 
-           Unauthorized commercial exploitation of our intellectual property.
+11.  Account Restrictions and Termination
 
-           Activities that infringe our applicable intellectual property rights.
+          We reserve the right to suspend, restrict, or terminate access to MONKEY EARTH where we reasonably believe that a user:
 
-           A Cease and Desist notice may request that the recipient immediately or within a specified reasonable period:
+          Has violated these Terms.
 
-           Stop the identified activity.
+          Has compromised the security of our services.
 
-           Remove or discontinue the unauthorized material.
+          Has engaged in cheating or exploitation.
 
-           Stop distributing infringing or unauthorized copies.
+          Has attempted to circumvent enforcement measures.
 
-           Confirm compliance with the notice where reasonably requested.
+          Has used our services unlawfully.
 
-           Where appropriate, we reserve the right to pursue additional legal remedies available under applicable law.
+          Depending on the circumstances, restrictions may be temporary or permanent.
 
-           Issuing a Cease and Desist notice does not itself constitute a court judgment or establish that a recipient has committed an offence.
+          We may also restrict access where necessary to protect our users, infrastructure, or intellectual property.
 
-            8.  Service Availability
+12.  Disclaimer of Warranties
 
-           MONKEY EARTH is provided on an availability basis.
+          To the maximum extent permitted by applicable law, MONKEY EARTH is provided "AS IS" and "AS AVAILABLE".
 
-           We do not guarantee that the game, servers, multiplayer functionality, or online services will always be available, uninterrupted, or error-free.
+          We do not guarantee that the game will be free from bugs, errors, interruptions, or other technical issues.
 
-           We reserve the right to:
+          Nothing in this section excludes warranties or consumer rights that cannot legally be excluded under applicable legislation.
 
-           Perform maintenance.
+13.  Limitation of Liability
 
-           Modify or discontinue features.
+          To the maximum extent permitted by applicable law, MONKEY EARTH and its operators shall not be liable for indirect, incidental, or consequential damages arising from the use or inability to use the game.
 
-           Temporarily suspend services.
+          Nothing in these Terms excludes or limits liability where such exclusion or limitation is prohibited by applicable law.
 
-           Restrict access for security or operational reasons.
+14.  Changes to These Terms
 
-           Update or modify the game.
+          We reserve the right to modify or update these Terms as MONKEY EARTH develops.
 
-           We are not obligated to maintain any particular feature indefinitely.
+          Updated versions will be published with a revised "Last Updated" date.
 
-            9.  Third-Party Services
+          Where required by applicable law, we will provide appropriate notice of material changes.
 
-           MONKEY EARTH may use third-party services and technologies to provide its functionality.
+          Continued use of MONKEY EARTH following the effective date of updated Terms constitutes acceptance where legally permitted.
 
-           These may include platform providers, authentication services, networking providers, mapping services, and other infrastructure.
+15.  Governing Law and Jurisdiction
 
-           Your use of third-party services may also be subject to their respective terms and privacy policies.
+          These Terms are governed by the applicable laws of the Province of British Columbia and the applicable federal laws of Canada.
 
-           We are not responsible for independent third-party services beyond the responsibilities imposed on us by applicable law.
+          Any disputes arising from these Terms shall be addressed in accordance with applicable Canadian law and the jurisdiction of the appropriate courts.
 
-            10.  Account Restrictions and Termination
+          Nothing in these Terms removes rights or protections provided by mandatory consumer protection or other applicable legislation.
 
-           We reserve the right to suspend, restrict, or terminate access to MONKEY EARTH where we reasonably believe that a user:
+16.  Contact Information
 
-           Has violated these Terms.
+          For questions regarding these Terms, intellectual property concerns, security issues, or Cease and Desist notices, contact:
 
-           Has compromised the security of our services.
+          MONKEY EARTH
 
-           Has engaged in cheating or exploitation.
-
-           Has attempted to circumvent enforcement measures.
-
-           Has used our services unlawfully.
-
-           Depending on the circumstances, restrictions may be temporary or permanent.
-
-           We may also restrict access where necessary to protect our users, infrastructure, or intellectual property.
-
-            11.  Disclaimer of Warranties
-
-           To the maximum extent permitted by applicable law, MONKEY EARTH is provided "AS IS" and "AS AVAILABLE".
-
-           We do not guarantee that the game will be free from bugs, errors, interruptions, or other technical issues.
-
-           Nothing in this section excludes warranties or consumer rights that cannot legally be excluded under applicable legislation.
-
-            12.  Limitation of Liability
-
-           To the maximum extent permitted by applicable law, MONKEY EARTH and its operators shall not be liable for indirect, incidental, or consequential damages arising from the use or inability to use the game.
-
-           Nothing in these Terms excludes or limits liability where such exclusion or limitation is prohibited by applicable law.
-
-            13.  Changes to These Terms
-
-           We reserve the right to modify or update these Terms as MONKEY EARTH develops.
-
-           Updated versions will be published with a revised "Last Updated" date.
-
-           Where required by applicable law, we will provide appropriate notice of material changes.
-
-           Continued use of MONKEY EARTH following the effective date of updated Terms constitutes acceptance where legally permitted.
-
-            14.  Governing Law and Jurisdiction
-
-           These Terms are governed by the applicable laws of the Province of British Columbia and the applicable federal laws of Canada.
-
-           Any disputes arising from these Terms shall be addressed in accordance with applicable Canadian law and the jurisdiction of the appropriate courts.
-
-           Nothing in these Terms removes rights or protections provided by mandatory consumer protection or other applicable legislation.
-
-            15.  Contact Information
-
-           For questions regarding these Terms, intellectual property concerns, security issues, or Cease and Desist notices, contact:
-
-           MONKEY EARTH
-
-           Email:  monkeyearthvr@gmail.com
-
-         Monkey  Earth
-
-       A VR game by Zaven Games Co. Explore a 3D Earth with your hands.
-
-       Game
-
-       The planet
-       Movement
-       Play
-
-       Legal
-
-       Privacy Policy
-       Terms of Service
-       monkeyearthvr@gmail.com
-
-     ©  2026  Zaven Games Co. All rights reserved.
-
-     Meta Quest is a trademark of Meta Platforms, Inc.
+          Email: monkeyearthvr@gmail.com
