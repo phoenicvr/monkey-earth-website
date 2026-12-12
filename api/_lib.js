@@ -10,10 +10,14 @@ const crypto = require("crypto");
 const SESSION_COOKIE = "me_account";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
+// PlayFab error codes that mean "no account holds this id yet".
+const NO_ACCOUNT_CODES = [1001, 1322];
+
 // Player Read-Only Data keys. The game writes them through CloudScript only.
 const KEYS = {
   metaId: "MetaId",
-  metaIndexPrefix: "MetaId_",
+  metaLoginPrefix: "meta_",
+  legacyMetaIndexPrefix: "MetaId_",
   role: "Player_Role",
   inventory: "Player_Inventory",
   catalog: "Catalog",
@@ -79,15 +83,41 @@ async function soft(promise) {
   }
 }
 
-// The game's CloudScript keeps one Title Data key per Meta id:
-// "MetaId_<meta id>" -> PlayFab id. PlayFab has no search over player data,
-// so this index is the lookup and the Read-Only MetaId is the check.
-async function findPlayFabId(metaId) {
-  if (!metaId) return "";
-  const key = KEYS.metaIndexPrefix + metaId;
+// The game's CloudScript puts a Server Custom ID "meta_<meta id>" on the
+// PlayFab account and writes the same id as Read-Only Data "MetaId". PlayFab
+// keeps the id on the account, so the lookup needs no Title Data keys: a
+// server login with the id answers with the PlayFab id.
+async function loginPlayFabId(metaId) {
+  try {
+    const result = await playfab("Server/LoginWithServerCustomId", {
+      ServerCustomId: KEYS.metaLoginPrefix + metaId,
+      CreateAccount: false
+    });
+    return result && result.PlayFabId ? String(result.PlayFabId) : "";
+  } catch (error) {
+    // No account holds this Meta id yet. That is not a server failure.
+    if (error && NO_ACCOUNT_CODES.indexOf(error.playfabCode) >= 0) return "";
+    throw error;
+  }
+}
+
+// A game build from before the login id wrote one Title Data key per Meta id:
+// "MetaId_<meta id>" -> PlayFab id. Such a key still finds the account until
+// the player starts the game once more. New links write no Title Data.
+async function titleDataPlayFabId(metaId) {
+  const key = KEYS.legacyMetaIndexPrefix + metaId;
   const result = await playfab("Admin/GetTitleData", { Keys: [key] });
   const value = result && result.Data ? result.Data[key] : "";
   return value ? String(value) : "";
+}
+
+async function findPlayFabId(metaId) {
+  if (!metaId) return "";
+
+  const login = await soft(loginPlayFabId(metaId));
+  if (login) return login;
+
+  return (await soft(titleDataPlayFabId(metaId))) || "";
 }
 
 // ---------------------------------------------------------------- Meta
@@ -512,8 +542,8 @@ async function loadProfile(session) {
   const records = readOnly ? readOnly.Data : null;
   const dataMetaId = recordValue(records, KEYS.metaId);
 
-  // The Read-Only MetaId is the source of truth. An index entry alone is not
-  // enough to show an account.
+  // The Read-Only MetaId is the source of truth. The login id on the account
+  // alone is not enough to show an account.
   if (!dataMetaId || dataMetaId !== meta.id) {
     return {
       signedIn: true,

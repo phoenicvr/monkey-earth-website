@@ -60,9 +60,11 @@ The flow is the Meta account linking flow:
    `graph.oculus.com/me` for the alias, and sets a signed cookie. If `/me`
    gives no id, the `org-scoped_id` is used, and if `/me` fails the sign in
    still works.
-4. The server finds the PlayFab player: it reads the Title Data index
-   `MetaId_<meta id>` that the game's CloudScript writes, then checks the
-   Player Read-Only Data key `MetaId` again before it shows anything.
+4. The server finds the PlayFab player: it calls
+   `Server/LoginWithServerCustomId` with `meta_<meta id>` (`CreateAccount:
+   false`), the Server Custom ID that the game's CloudScript puts on the
+   account. Then it checks the Player Read-Only Data key `MetaId` again
+   before it shows anything. No Title Data is used.
 5. The page shows the name, PlayFab ID, colour, role, items and ban status.
    Every call is read only. The website never writes to PlayFab.
 
@@ -91,7 +93,12 @@ The flow is the Meta account linking flow:
 1. Upload `CloudScript/AccountCloudScript.js` into the same live CloudScript
    revision as `EconomyCloudScript.js` and `ModerationCloudScript.js`.
 2. Nothing else is needed. The handler `LinkMetaId` writes the Read-Only Data
-   key `MetaId`, the colour, and the `MetaId_<meta id>` index.
+   key `MetaId` and the colour, and links the Server Custom ID
+   `meta_<meta id>` to the account. Nothing new goes into Title Data.
+   A build from before this change wrote one Title Data key per player
+   (`MetaId_<meta id>`). The website still reads such a key until the player
+   starts the new game build once, which links the login id. After that the
+   old Title Data keys can be deleted.
 
 ### Game
 
