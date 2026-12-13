@@ -1018,3 +1018,60 @@ p { margin: 0 0 1.05em; }
   .profile-top .btn { margin-left: 0; }
   .account-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+
+/* ---------- Multiplayer tag rebrand ---------- */
+:root {
+  --bg: #07110c;
+  --bg-soft: #0d1c12;
+  --panel: rgba(18, 40, 24, 0.82);
+  --panel-solid: #102318;
+  --line: rgba(169, 242, 93, 0.22);
+  --line-soft: rgba(169, 242, 93, 0.12);
+  --text: #f0f7e9;
+  --muted: #a9bba6;
+  --green: #b4f45e;
+  --yellow: #ffd166;
+  --aqua: #8ee66b;
+  --cyan: #74d9ff;
+  --blue: #3d9bff;
+  --grad: linear-gradient(112deg, #d5f56a 0%, #a9ef58 28%, #54d68a 58%, #55c9d8 100%);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 24px 58px -32px rgba(0, 0, 0, 0.92);
+}
+body {
+  background-image:
+    radial-gradient(850px 520px at 82% -8%, rgba(61, 155, 255, 0.14), transparent 70%),
+    radial-gradient(820px 520px at 7% 4%, rgba(180, 244, 94, 0.14), transparent 70%),
+    radial-gradient(900px 640px at 50% 108%, rgba(84, 214, 138, 0.09), transparent 70%);
+}
+.site-header { background: rgba(7, 17, 12, 0.72); }
+.site-header.is-scrolled { background: rgba(7, 17, 12, 0.94); }
+.brand-mark { filter: drop-shadow(0 0 10px rgba(180, 244, 94, 0.42)); }
+.hero::before {
+  background-image:
+    linear-gradient(to right, rgba(180, 244, 94, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(180, 244, 94, 0.055) 1px, transparent 1px);
+}
+.hero h1 {
+  background: linear-gradient(180deg, #ffffff 8%, #e8f8d7 60%, #b4ed85 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.hero-logo { filter: drop-shadow(0 18px 48px rgba(180, 244, 94, 0.2)); }
+.section-alt {
+  background: linear-gradient(180deg, transparent, rgba(20, 42, 25, 0.58) 18%, rgba(20, 42, 25, 0.58) 82%, transparent);
+}
+.card {
+  background: linear-gradient(155deg, rgba(22, 47, 28, 0.88), rgba(9, 24, 16, 0.82));
+}
+.card:hover {
+  border-color: rgba(180, 244, 94, 0.42);
+  box-shadow: 0 28px 60px -32px rgba(125, 210, 88, 0.34);
+}
+.globe-plate {
+  background: radial-gradient(circle at 35% 28%, rgba(180,244,94,.16), transparent 48%), linear-gradient(145deg, rgba(22,48,29,.94), rgba(7,18,13,.94));
+  box-shadow: inset 0 0 60px rgba(180, 244, 94, 0.12), 0 40px 90px -50px rgba(84, 214, 138, 0.55);
+}
+.globe-ring { border-color: rgba(180, 244, 94, 0.16); }
