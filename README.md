@@ -1,4 +1,4 @@
-# MONKEY EARTH — multiplayer VR tag website
+# MONKEY EARTH — multiplayer VR movement game website
 
 Static site for MONKEY EARTH by Zaven Games Co, plus the small serverless API
 that runs the Meta account login. It works on Vercel as it is.
@@ -10,7 +10,7 @@ that runs the Meta account login. It works on Vercel as it is.
 
 ```
 website/
-├── index.html          main landing page for Classic tag gameplay and separate game modes
+├── index.html          main landing page for Classic multiplayer gameplay and separate game modes
 ├── account.html        Meta sign in and read only player profile
 ├── privacy.html        Privacy Policy
 ├── terms.html          Terms of Service
@@ -29,7 +29,7 @@ website/
 └── assets/             logo, globe mark, favicons
 ```
 
-The legal pages describe the main multiplayer tag experience and the optional Earth and Sandbox modes.
+The legal pages describe the main multiplayer experience and the optional Earth and Sandbox modes.
 
 ## Run locally
 
