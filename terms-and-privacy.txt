@@ -1,0 +1,471 @@
+MONKEY EARTH TERMS OF SERVICE
+Last updated: December 13, 2026
+Published by: Zaven Games Co
+
+Welcome to MONKEY EARTH!
+
+These Terms of Service ("Terms") govern your access to and use of MONKEY EARTH ("the Game"), which is developed and published by Zaven Games Co ("we", "us", or "our"), including online features, multiplayer services, and related functionality.
+
+By accessing or using MONKEY EARTH, you agree to these Terms. If you do not agree, you must stop using the game and its services. Please also read our Privacy Policy, which explains how we handle personal information.
+
+1. Age Requirements
+
+MONKEY EARTH is intended for users aged 13 years or older.
+
+Users under the age of 13 are not permitted to access or use MONKEY EARTH.
+
+By using the game, you confirm that you meet the minimum age requirement.
+
+We reserve the right to restrict access where we have reasonable grounds to believe a user does not meet the age requirement.
+
+2. User Accounts and Usernames
+
+Users may select their own usernames for identification and display within MONKEY EARTH.
+
+You agree that your username must not:
+
+Impersonate another individual, organization, or member of our staff.
+
+Contain hateful, discriminatory, or threatening language.
+
+Contain sexually explicit or otherwise inappropriate material.
+
+Intentionally mislead or harass other users.
+
+We reserve the right to rename, restrict, or remove usernames that violate these Terms.
+
+3. Acceptable Use
+
+When using MONKEY EARTH, you agree not to:
+
+Harass, threaten, bully, or intentionally disrupt other players.
+
+Exploit bugs or vulnerabilities to gain an unfair advantage.
+
+Cheat, manipulate gameplay, or interfere with multiplayer functionality.
+
+Disrupt, overload, or intentionally damage our servers or services.
+
+Distribute malicious software or attempt to compromise other users.
+
+Evade bans or other enforcement actions.
+
+Use MONKEY EARTH for unlawful purposes.
+
+We reserve the right to take appropriate action against users who violate these rules.
+
+4. Technological Protection Measures (TPMs)
+
+MONKEY EARTH may implement Technological Protection Measures ("TPMs") to protect its software, services, intellectual property, servers, and other technical systems.
+
+These measures may include, but are not limited to:
+
+Anti-cheat and anti-tampering systems.
+
+Authentication and authorization systems.
+
+Access controls and security restrictions.
+
+Server-side verification and integrity checks.
+
+Software protections and technical restrictions.
+
+Ban enforcement and access restrictions.
+
+You agree that you will not knowingly:
+
+Circumvent, disable, bypass, or interfere with TPMs.
+
+Modify or manipulate security-related components of MONKEY EARTH.
+
+Reverse engineer, decompile, or disassemble protected components except where expressly permitted by applicable law.
+
+Attempt to gain unauthorized access to restricted services, systems, or accounts.
+
+Create, distribute, or use tools specifically designed to defeat our security measures.
+
+Interfere with the intended operation of our anti-cheat or authentication systems.
+
+Nothing in this section prohibits activities that cannot legally be restricted under applicable law.
+
+5. Anti-Cheating and Security Enforcement
+
+We reserve the right to investigate suspected cheating, exploitation, unauthorized access, and interference with MONKEY EARTH.
+
+Depending on the circumstances, enforcement actions may include:
+
+Warnings.
+
+Temporary suspensions.
+
+Permanent account bans.
+
+IP bans.
+
+Removal of access to specific features.
+
+Restrictions on access to our online services.
+
+We may use automated security systems and manual reviews to identify violations.
+
+We reserve the right to determine appropriate enforcement actions based on the circumstances and available evidence.
+
+6. Intellectual Property
+
+MONKEY EARTH, including its original branding, logos, artwork, software, assets, and other original materials, is protected by applicable intellectual property laws.
+
+Unless expressly authorized, you may not:
+
+Copy or redistribute our proprietary software.
+
+Reproduce or misuse our branding.
+
+Claim ownership of MONKEY EARTH or its original materials.
+
+Use our intellectual property for unauthorized commercial purposes.
+
+Distribute modified or unauthorized copies of our game.
+
+Nothing in these Terms transfers ownership of MONKEY EARTH or its intellectual property to users.
+
+7. User-Generated Content (UGC) and Sandbox Building
+
+MONKEY EARTH may include user-generated content features, including the Sandbox game mode, where players can create structures and other builds using in-game cubes and building tools ("UGC"). UGC may be visible to other players in a room or through other game features.
+
+Your content and permission to use it. You retain ownership of the original content you create, to the extent that you own rights in it. You grant Zaven Games Co a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, display, transmit, adapt as technically necessary, and make your UGC available as part of operating, maintaining, moderating, improving, and promoting MONKEY EARTH and its features. This licence includes the right to allow service providers acting for us to process UGC for those purposes. The licence lasts while your UGC is available through the services and ends when the UGC is deleted, except to the limited extent that temporary technical backups or records must be retained for a lawful purpose. Any retained backup is not made available for continued use and is deleted or overwritten through the applicable retention cycle. This does not transfer ownership of your UGC to us.
+
+Your responsibility. You are responsible for the UGC you create, place, publish, or share. Only create or share content that you have the right to use and that complies with these Terms and applicable law. Do not include another person's protected work, brand, likeness, or personal information unless you have the necessary permission or legal right.
+
+Sandbox building rules. When building with cubes or other Sandbox tools, you must not create, display, or distribute builds, signs, symbols, or arrangements that:
+
+Contain sexual, pornographic, sexually suggestive, or otherwise age-inappropriate material.
+
+Promote hate, discrimination, extremist movements, harassment, bullying, threats, or targeted abuse.
+
+Depict graphic violence, encourage real-world harm, or glorify abuse or self-harm.
+
+Promote illegal activity, scams, fraud, malware, or dangerous real-world behaviour.
+
+Reveal or request private information, including real names, addresses, phone numbers, passwords, or account details.
+
+Impersonate another player, a staff member, Zaven Games Co, or another organization.
+
+Infringe copyright, trademarks, or other intellectual property rights, or use content you do not have permission to use.
+
+Are designed to crash, lag, overload, exploit, or disrupt the game, a room, its players, or its services.
+
+Abuse building tools, bypass content restrictions, or intentionally interfere with another player's ability to play.
+
+In addition, do not use builds to block or obstruct spawn points, exits, portals, essential paths, or shared gameplay areas in a disruptive way; trap, target, or grief other players; or deliberately destroy or interfere with another player's work without permission where the game provides protections or expectations against doing so. Do not spam excessive cubes or use building patterns intended to degrade performance.
+
+Moderation and removal. We may review, restrict visibility of, edit where technically necessary, reset, or remove UGC that we reasonably believe violates these Terms, creates a safety or technical risk, infringes another person's rights, or negatively affects the experience of other players. We may also restrict Sandbox or other UGC features, remove access to a room, or apply warnings, temporary suspensions, or permanent bans. We are not required to monitor every build or piece of UGC and do not guarantee that all prohibited content will be identified or removed immediately.
+
+Reports and cooperation. You may report builds or other UGC that you believe violate these rules using any reporting method made available in the game or by contacting us at monkeyearthvr@gmail.com. Please include enough information to identify the content. You agree to cooperate with reasonable moderation and safety measures.
+
+No endorsement or guarantee. UGC is created by players, not by Zaven Games Co. We do not endorse player-created content and, to the maximum extent permitted by law, are not responsible for UGC posted by users. This does not limit responsibilities that cannot be excluded under applicable law.
+
+Content availability. UGC may be reset, become unavailable, or be removed due to moderation, technical limitations, maintenance, updates, or changes to the game. Do not rely on the service as the sole storage location for anything you create.
+
+8. Cease and Desist Notices
+
+MONKEY EARTH and its authorized representatives reserve the right to issue Cease and Desist notices to individuals, organizations, developers, or other parties where there are reasonable grounds to believe that they are engaging in unauthorized or potentially unlawful activities involving MONKEY EARTH.
+
+This may include, but is not limited to:
+
+Unauthorized copying or redistribution of MONKEY EARTH.
+
+Unauthorized use of our branding, logos, or copyrighted materials.
+
+Circumvention of applicable technological protection measures.
+
+Unauthorized modification or distribution of proprietary software.
+
+Unauthorized commercial exploitation of our intellectual property.
+
+Activities that infringe our applicable intellectual property rights.
+
+A Cease and Desist notice may request that the recipient immediately or within a specified reasonable period:
+
+Stop the identified activity.
+
+Remove or discontinue the unauthorized material.
+
+Stop distributing infringing or unauthorized copies.
+
+Confirm compliance with the notice where reasonably requested.
+
+Where appropriate, we reserve the right to pursue additional legal remedies available under applicable law.
+
+Issuing a Cease and Desist notice does not itself constitute a court judgment or establish that a recipient has committed an offence.
+
+9. Service Availability
+
+MONKEY EARTH is provided on an availability basis.
+
+We do not guarantee that the game, servers, multiplayer functionality, or online services will always be available, uninterrupted, or error-free.
+
+We reserve the right to:
+
+Perform maintenance.
+
+Modify or discontinue features.
+
+Temporarily suspend services.
+
+Restrict access for security or operational reasons.
+
+Update or modify the game.
+
+We are not obligated to maintain any particular feature indefinitely.
+
+10. Third-Party Services
+
+MONKEY EARTH may use third-party services and technologies to provide its functionality.
+
+These may include platform providers, authentication services, networking providers, mapping services, and other infrastructure.
+
+Your use of third-party services may also be subject to their respective terms and privacy policies. Our Privacy Policy describes the information processed by these services and how to contact us about privacy matters.
+
+We are not responsible for independent third-party services beyond the responsibilities imposed on us by applicable law.
+
+11. Account Restrictions and Termination
+
+We reserve the right to suspend, restrict, or terminate access to MONKEY EARTH where we reasonably believe that a user:
+
+Has violated these Terms.
+
+Has compromised the security of our services.
+
+Has engaged in cheating or exploitation.
+
+Has attempted to circumvent enforcement measures.
+
+Has used our services unlawfully.
+
+Depending on the circumstances, restrictions may be temporary or permanent.
+
+We may also restrict access where necessary to protect our users, infrastructure, or intellectual property.
+
+11.1 Appeals
+
+You may appeal a warning, suspension, ban, or other account enforcement decision by emailing monkeyearthvr@gmail.com within 30 days after receiving notice of the decision. Include your username, a description of the action you are appealing, and any relevant explanation or supporting information.
+
+We will review appeals in good faith and may request additional information. Where reasonably practicable, an appeal will be reviewed by someone other than the person who made the original decision. We may uphold, change, or reverse the decision. Submitting an appeal does not guarantee reinstatement or suspend the enforcement action while it is being reviewed.
+
+11.2 Permanent termination and deletion
+
+When an account is permanently terminated, we delete the associated game account and user-generated content from our active systems, including associated profile information, saved builds, and account-linked game data. Where an appeal is submitted within the appeal period, deletion will take place after the appeal is reviewed or the appeal period ends without an appeal.
+
+We may retain only the limited information that applicable law requires us to keep, including records needed to document an enforcement decision for a legally required retention period. Temporary copies may also remain in protected backups until they are overwritten through the normal backup cycle. Retained information is not used to keep the terminated account active or restore its UGC, and is deleted or de-identified when retention is no longer required.
+
+Temporary suspensions or feature restrictions do not by themselves terminate an account or trigger permanent account deletion.
+
+12. Disclaimer of Warranties
+
+To the maximum extent permitted by applicable law, MONKEY EARTH is provided "AS IS" and "AS AVAILABLE".
+
+We do not guarantee that the game will be free from bugs, errors, interruptions, or other technical issues.
+
+Nothing in this section excludes warranties or consumer rights that cannot legally be excluded under applicable legislation.
+
+13. Limitation of Liability
+
+To the maximum extent permitted by applicable law, MONKEY EARTH and its operators shall not be liable for indirect, incidental, or consequential damages arising from the use or inability to use the game.
+
+Nothing in these Terms excludes or limits liability where such exclusion or limitation is prohibited by applicable law.
+
+14. Changes to These Terms
+
+We reserve the right to modify or update these Terms as MONKEY EARTH develops.
+
+Updated versions will be published with a revised "Last Updated" date.
+
+Where required by applicable law, we will provide appropriate notice of material changes.
+
+Continued use of MONKEY EARTH following the effective date of updated Terms constitutes acceptance where legally permitted.
+
+15. Governing Law and Jurisdiction
+
+These Terms are governed by the applicable laws of the Province of British Columbia and the applicable federal laws of Canada.
+
+Any disputes arising from these Terms shall be addressed in accordance with applicable Canadian law and the jurisdiction of the appropriate courts.
+
+Nothing in these Terms removes rights or protections provided by mandatory consumer protection or other applicable legislation.
+
+16. Contact Information
+
+For questions regarding these Terms, intellectual property concerns, security issues, or Cease and Desist notices, contact:
+
+MONKEY EARTH
+
+Email: monkeyearthvr@gmail.com
+
+---
+
+MONKEY EARTH PRIVACY POLICY
+Last updated: December 13, 2026
+Published by: Zaven Games Co
+
+This Privacy Policy explains how Zaven Games Co ("we", "us", or "our") collects, uses, stores, discloses, and deletes personal information when you use MONKEY EARTH ("the Game"), its website account features, multiplayer services, and related functionality. It should be read together with our Terms of Service.
+
+We handle personal information in accordance with applicable privacy laws, including British Columbia's Personal Information Protection Act (PIPA) and, where applicable, Canada's Personal Information Protection and Electronic Documents Act (PIPEDA).
+
+1. Information We Collect
+
+Depending on which features you use, we may collect or receive the following categories of information:
+
+1.1 IP (Internet Protocol) Addresses
+
+Collected for the purpose of identifying and enforcing IP bans.
+
+Used to prevent banned users from accessing our services.
+
+Not intentionally used for advertising, tracking, or profiling.
+
+1.2 User-Selected Names (Usernames)
+
+Collected when users choose a username.
+
+Used to identify accounts and display player names to other users.
+
+May be visible to other players during gameplay and other social interactions.
+
+1.3 Meta sign-in and account identifiers
+
+If you use the website account page, Meta sign-in may provide identifiers needed to authenticate you and locate your MONKEY EARTH player account, such as a Meta user ID, organization-scoped or app-scoped identifier, and Meta alias. We use these identifiers to match your Meta account to the corresponding game account. We do not receive your Meta password.
+
+1.4 Game account and profile information
+
+Our game backend, including PlayFab, may process account identifiers such as a PlayFab ID, display name, account creation and last-login dates, player role, colour settings, inventory and item information, and ban or enforcement status. The website account page displays some of this information after Meta sign-in.
+
+1.5 Website session information
+
+After a successful Meta sign-in, the website sets a first-party session cookie named me_account to keep you signed in. The cookie is HttpOnly and is configured to expire after up to 30 days. Signing out clears this cookie. The website uses it to authenticate requests to the read-only account profile feature.
+
+1.6 User-generated content and reports
+
+If you create or share builds or other user-generated content (UGC) through in-game features, the content and information needed to associate it with its creator may be processed to make the feature work, display content to other players, maintain the service, and enforce our Terms. If you submit a report or appeal, we process the information you provide and the related account or moderation details needed to review it.
+
+Please do not include sensitive personal information in usernames, builds, reports, or appeals unless it is genuinely necessary to explain the issue.
+
+2. How We Use Information
+
+We use the information described above for purposes connected with operating, maintaining, securing, and supporting MONKEY EARTH, including:
+
+Identifying and managing player accounts.
+
+Displaying usernames to other players.
+
+Enforcing IP bans and other account restrictions, investigating cheating or abuse, and maintaining community safety.
+
+Authenticating Meta sign-ins and showing players their own read-only account information.
+
+Storing, displaying, and moderating UGC, and receiving and reviewing user reports and appeals.
+
+Protecting our services, preventing fraud or unauthorized access, and meeting legal obligations.
+
+We do not sell personal information.
+
+3. Data Storage and Security
+
+We keep personal information only for as long as reasonably necessary for the purposes described in this policy, subject to applicable legal requirements. We use reasonable security arrangements to protect information against unauthorized access, use, disclosure, alteration, or destruction. However, no online service can guarantee absolute security.
+
+Where personal information is used to make a decision that directly affects an individual, applicable law may require us to retain the information used for that decision for a minimum period so the individual has a reasonable opportunity to request access to it. For example, section 35(1) of British Columbia's PIPA generally requires at least one year of retention for personal information used to make a decision that directly affects an individual.
+
+4. Data Deletion Requests
+
+You may request access to, correction of, or deletion of personal information, subject to applicable law. You may also request deletion of your account. When an account is permanently terminated, we delete the associated game account and UGC from our active systems, including associated profile information, saved builds, and account-linked game data. If an appeal is submitted within the appeal period, deletion takes place after the appeal is reviewed or the appeal period ends without an appeal.
+
+We may retain only information that applicable law requires us to keep, including limited records needed to document an enforcement decision for a legally required retention period. Temporary copies may remain in protected backups until overwritten through the normal backup cycle. Such retained information is not used to keep the account active or restore deleted UGC, and is deleted or de-identified when retention is no longer required.
+
+To request deletion, contact:
+
+Email: monkeyearthvr@gmail.com
+
+Please include enough information for us to identify the relevant account and understand your request. We may ask for reasonable verification before providing account information or acting on a deletion request.
+
+We will review and respond to requests in accordance with applicable privacy law. Some limited information may need to be retained where required or permitted by law, including to meet legal obligations or establish, exercise, or defend legal claims. We do not keep information indefinitely.
+
+If you believe we have handled your personal information improperly, contact us with the details of your concern. We will review the complaint and respond in accordance with applicable privacy law.
+
+5. Third-Party Services
+
+MONKEY EARTH uses third-party services and technologies to operate, maintain, and provide its features.
+
+The following services are used:
+
+5.1 Meta
+
+Used to host and distribute MONKEY EARTH and provide platform-related services.
+
+May process information necessary for platform functionality, account services, and online features.
+
+Information handled by Meta is subject to Meta's applicable privacy policies.
+
+5.2 PlayFab
+
+Used for backend functionality, account identification, and ban enforcement.
+
+May receive and process information for legitimate legal compliance requirements and enforcement of bans.
+
+Information may be retained or disclosed where required by applicable law or valid legal requests.
+
+5.3 Cesium ion
+
+Used to access and provide geographical and Earth-related datasets for MONKEY EARTH.
+
+Provides geographical information, including location and elevation data.
+
+Used to help translate real-world geographical information into an explorable 3D virtual world.
+
+5.4 Google Photorealistic 3D Tiles
+
+Used to provide realistic 3D representations of real-world geographical locations.
+
+Provides photorealistic 3D geographical imagery and environmental details.
+
+Used alongside Cesium ion to render and display real-world locations within MONKEY EARTH.
+
+Google Photorealistic 3D Tiles may involve the processing of requests and technical information by Google and its service providers.
+
+These third-party providers may independently collect, process, or retain information in accordance with their respective privacy policies, terms, and applicable agreements.
+
+MONKEY EARTH does not control the independent privacy practices of these providers. Users are encouraged to review their respective privacy policies.
+
+6. Children's Privacy
+
+MONKEY EARTH is intended for users who meet the applicable minimum age requirements of the platform on which the game is distributed.
+
+We do not knowingly collect personal information beyond the limited information described in this policy from children.
+
+Parents or legal guardians may contact us with questions or concerns regarding their child's information. Our Terms of Service set a minimum age of 13 for MONKEY EARTH; platform-specific age requirements may also apply.
+
+7. Legal Compliance
+
+This Privacy Policy is governed by applicable legislation in British Columbia and Canada, including, where applicable:
+
+British Columbia's Personal Information Protection Act (PIPA).
+
+Canada's Personal Information Protection and Electronic Documents Act (PIPEDA).
+
+Other applicable Canadian privacy and data protection legislation.
+
+Where applicable, additional privacy laws may apply depending on the user's location.
+
+Nothing in this policy is intended to limit any privacy rights provided by applicable law.
+
+8. Changes to This Policy
+
+We reserve the right to update this Privacy Policy as MONKEY EARTH evolves.
+
+Changes will be reflected in the updated policy, including a revised "Last Updated" date.
+
+Continued use of MONKEY EARTH after changes take effect is subject to the updated policy.
+
+9. Contact Information
+
+For privacy questions, access or correction requests, deletion requests, complaints about our privacy practices, or questions about how we handle reports and appeals, contact:
+
+MONKEY EARTH Privacy Contact
+
+Email: monkeyearthvr@gmail.com
