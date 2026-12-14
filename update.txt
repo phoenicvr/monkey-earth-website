@@ -1,0 +1,7 @@
+Version 49
+- Added New Skybox
+- Moved the Launch Bundle to the Collectable Room
+- Made the Launch Bundle unclaimable
+- Added Backup Servers (Just in Case)
+- Fixed Voices being buggy in the Earth Game mode
+- Added this update log
