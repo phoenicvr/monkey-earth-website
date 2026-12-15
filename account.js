@@ -197,7 +197,7 @@
     try {
       if (!target) target = window.sessionStorage.getItem("me_return_after_meta");
     } catch (error) {}
-    if (!target || !profile || !profile.signedIn) return;
+    if (!target || !profile || !profile.signedIn || !profile.linked) return;
     // Only allow same-origin relative paths, never an external redirect.
     if (target.charAt(0) !== "/" || target.slice(0, 2) === "//") return;
     try { window.sessionStorage.removeItem("me_return_after_meta"); } catch (error) {}
