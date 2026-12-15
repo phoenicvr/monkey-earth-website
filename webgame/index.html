@@ -46,7 +46,9 @@
     #playerNameInput, #saveNameBtn,
     #compSliderR, #compSliderG, #compSliderB,
     #compHexPicker, #compResetWhiteBtn,
-    #compPresetGrid, #drawerPresetGrid,
+    #compPresetGrid, #drawerPresetGrid, #compTabName, #compTabColor,
+    .drawer-panel div:has(> #drawerPresetGrid),
+    .drawer-panel div:has(#playerNameInput):not(:has(#lobbyCodeInput)),
     .comp-tab-btn[data-comp-tab="name"],
     .comp-tab-btn[data-comp-tab="color"] {
       display: none !important;
