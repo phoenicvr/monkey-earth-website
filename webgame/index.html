@@ -151,7 +151,7 @@
   </div>
 </div>
 
-  <button id="sandboxToggleBtn" title="Enter creative sandbox" class="fixed top-3 left-36 z-30 h-11 px-3.5 rounded-2xl bg-violet-700/95 hover:bg-violet-600 text-white font-bold text-xs sm:text-sm border-2 border-violet-300 shadow-lg transition active:scale-95">🧱 SANDBOX</button>
+  <button id="sandboxToggleBtn" title="Enter creative sandbox" class="fixed top-3 left-52 z-30 h-11 px-3.5 rounded-2xl bg-violet-700/95 hover:bg-violet-600 text-white font-bold text-xs sm:text-sm border-2 border-violet-300 shadow-lg transition active:scale-95">🧱 SANDBOX</button>
   <section id="sandboxHud" hidden aria-label="Sandbox building tools">
     <div class="flex items-center justify-between gap-2 mb-2"><strong class="text-lg">🧱 Creative Sandbox</strong><button id="sandboxExitBtn" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold">EXIT</button></div>
     <p class="text-xs text-violet-200 mb-3">Click to place • Right-click to delete • Builds save on this device</p>
@@ -3513,6 +3513,7 @@
     const SANDBOX_STORAGE_KEY = "monkey_earth_sandbox_blocks_v1";
     const sandboxBlocks = [];
     let sandboxActive = false;
+    let sandboxPreviousLobby = null;
     let sandboxSelectedType = "wood";
     const sandboxMaterials = {
       wood: { color: "#a16207", edge: "#713f12" }, stone: { color: "#94a3b8", edge: "#475569" },
@@ -3541,6 +3542,7 @@
       document.getElementById("sandboxToggleBtn").textContent = sandboxActive ? "🧱 BUILDING ON" : "🧱 SANDBOX";
       document.getElementById("sandboxToggleBtn").classList.toggle("bg-violet-950", sandboxActive);
       if (sandboxActive) {
+        sandboxPreviousLobby = state.lobbyId;
         teardownMultiplayer(); state.lobbyId = "SANDBOX";
         document.getElementById("hudLobbyCode").textContent = "SANDBOX";
         document.getElementById("hudNetText").textContent = "PRIVATE • LOCAL CREATIVE MODE";
@@ -3548,6 +3550,10 @@
         state.remotePlayers = {};
         triggerToast("🧱 Sandbox enabled! Your build is private and saved on this device.");
       } else {
+        const returnLobby = sandboxPreviousLobby || "EARTH";
+        sandboxPreviousLobby = null;
+        connectToMultiplayerRoom(returnLobby);
+        document.getElementById("hudLobbyCode").textContent = returnLobby;
         triggerToast("Sandbox closed. Your blocks are still saved.");
       }
       state.mouse.isDown = false; state.mouse.justPressed = false;
