@@ -192,12 +192,21 @@
     busy(message);
   }
 
+  function returnToRequestedPage(profile) {
+    var target = new URLSearchParams(window.location.search).get("return");
+    if (!target || !profile || !profile.signedIn) return;
+    // Only allow same-origin relative paths, never an external redirect.
+    if (target.charAt(0) !== "/" || target.slice(0, 2) === "//") return;
+    window.location.replace(target);
+  }
+
   function loadProfile() {
     busy("Checking your Meta sign in…");
 
     api("/api/profile").then(function (profile) {
       busy("");
       renderProfile(profile);
+      returnToRequestedPage(profile);
     }).catch(function (error) {
       busy("");
       renderError(error);
@@ -218,6 +227,7 @@
       }
       busy("");
       renderProfile(profile);
+      returnToRequestedPage(profile);
     }).catch(function (error) {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, "", window.location.pathname);
