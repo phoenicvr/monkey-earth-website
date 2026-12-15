@@ -41,6 +41,48 @@
       background: rgba(251, 146, 60, 0.7);
       border-radius: 999px;
     }
+    /* Always-visible in-game room chat HUD */
+    #compTabChat.chat-hud {
+      position: fixed !important;
+      left: 1rem;
+      bottom: 5.25rem;
+      z-index: 35;
+      display: block !important;
+      width: min(21rem, calc(100vw - 2rem));
+      max-height: min(19rem, 42vh);
+      overflow: hidden;
+      padding: 0;
+      pointer-events: auto;
+      touch-action: auto;
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,.45));
+    }
+    #compTabChat.chat-hud > div {
+      padding: .65rem;
+      border-radius: 1rem;
+      background: rgba(2, 24, 19, .88);
+      backdrop-filter: blur(10px);
+    }
+    #compTabChat.chat-hud #chatMessages {
+      height: 7.5rem;
+      max-height: 22vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    #compTabChat.chat-hud input,
+    #compTabChat.chat-hud button {
+      touch-action: manipulation;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    @media (max-width: 640px) {
+      #compTabChat.chat-hud {
+        left: .5rem;
+        bottom: 4.5rem;
+        width: min(18rem, calc(100vw - 1rem));
+      }
+      #compTabChat.chat-hud #chatMessages { height: 5.5rem; }
+    }
     .scratch-badge {
       background: linear-gradient(180deg, #ff9914 0%, #f27405 100%);
       border: 2.5px solid #ffffff;
@@ -2724,6 +2766,14 @@
     const closeComputerBtn = document.getElementById('closeComputerBtn');
     const drawerOpenComputerBtn = document.getElementById('drawerOpenComputerBtn');
 
+    // Move the existing chat UI out of the computer modal so it stays on-screen while playing.
+    const roomChatHud = document.getElementById('compTabChat');
+    if (roomChatHud) {
+      roomChatHud.classList.remove('hidden');
+      roomChatHud.classList.add('chat-hud');
+      document.body.appendChild(roomChatHud);
+    }
+
     function setComputerTab(tabName) {
       state.activeComputerTab = tabName;
       document.querySelectorAll('.comp-tab-btn').forEach((btn) => {
@@ -2735,7 +2785,7 @@
       document.getElementById('compTabRoom').classList.toggle('hidden', tabName !== 'room');
       document.getElementById('compTabName').classList.toggle('hidden', tabName !== 'name');
       document.getElementById('compTabColor').classList.toggle('hidden', tabName !== 'color');
-      document.getElementById('compTabChat').classList.toggle('hidden', tabName !== 'chat');
+      // Room chat is a persistent HUD, independent of the computer tabs.
       sfx.playKeyBeep(720);
     }
 
