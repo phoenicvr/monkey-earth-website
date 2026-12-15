@@ -510,7 +510,7 @@
           return false;
         }
         if (!profile.linked || !profile.account) {
-          showGameAuthError('GAME ACCOUNT NOT LINKED', profile.message || 'Open MONKEY EARTH on your Quest once, then sign in again.', true);
+          showGameAuthError('GAME ACCOUNT NOT LINKED', profile.message || 'Open MONKEY EARTH on your Quest once, then refresh this page.', false);
           return false;
         }
         ownedGameItems = Array.isArray(profile.items) ? profile.items : [];
