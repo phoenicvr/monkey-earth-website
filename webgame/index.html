@@ -2838,6 +2838,9 @@
       'fuck','shit','bitch','bastard','asshole','arsehole','dick','dildo','pussy','cunt',
       'cock','motherfucker','mf','bullshit','horseshit','jackass','dumbass','dipshit',
       'twat','wanker','prick','whore','slut','skank','thot','hoe','porn','hentai',
+      'cum','cums','cumming','cumshot','cumshots','cumslut','cumdumpster','precum',
+      'jizz','semen','blowjob','blowjobs','handjob','handjobs','masturbate','masturbation',
+      'orgasm','orgy','gangbang','fellatio','dickpic',
       // Racist, antisemitic, anti-Asian, anti-Latino and other hateful slurs
       'nigger','nigga','niggers','niggas','niggah','niggaz','niggar','niggur','nigg3r',
       'n1gger','n1gga','negro','coon','spook','porchmonkey','jigaboo','kike','kyke',
@@ -2892,7 +2895,10 @@
       if (!normalized) return false;
       // Collapse repeated letters too, catching stretched spellings such as "fuuuuuck".
       const compactVariants = new Set([normalized, normalized.replace(/(.)\1+/g, '$1')]);
+      // Boundary matching avoids false positives such as "document" and "cucumber".
+      if (/\bc+[\W_]*u+[\W_]*m+\b/i.test(raw)) return false;
       for (const term of BLOCKED_CHAT_TERMS) {
+        if (term === 'cum') continue;
         const blocked = normalizeModerationText(term);
         if (!blocked) continue;
         for (const candidate of compactVariants) {
