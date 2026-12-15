@@ -194,9 +194,13 @@
 
   function returnToRequestedPage(profile) {
     var target = new URLSearchParams(window.location.search).get("return");
+    try {
+      if (!target) target = window.sessionStorage.getItem("me_return_after_meta");
+    } catch (error) {}
     if (!target || !profile || !profile.signedIn) return;
     // Only allow same-origin relative paths, never an external redirect.
     if (target.charAt(0) !== "/" || target.slice(0, 2) === "//") return;
+    try { window.sessionStorage.removeItem("me_return_after_meta"); } catch (error) {}
     window.location.replace(target);
   }
 
@@ -256,6 +260,12 @@
 
   var retry = document.getElementById("account-retry");
   if (retry) retry.addEventListener("click", loadProfile);
+
+  // Preserve the game destination while Meta redirects back to /account.
+  var requestedReturn = new URLSearchParams(window.location.search).get("return");
+  if (requestedReturn && requestedReturn.charAt(0) === "/" && requestedReturn.slice(0, 2) !== "//") {
+    try { window.sessionStorage.setItem("me_return_after_meta", requestedReturn); } catch (error) {}
+  }
 
   var hash = window.location.hash || "";
   if (hash.length > 8) {
