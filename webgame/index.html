@@ -136,6 +136,8 @@
       cursor: pointer;
       box-shadow: 0 2px 5px rgba(0,0,0,0.4);
     }
+
+    #sandboxHud{position:fixed;top:4.25rem;left:1rem;z-index:45;width:min(340px,calc(100vw - 2rem));padding:14px;border:2px solid #a78bfa;border-radius:18px;background:rgba(30,20,55,.94);color:#f5f3ff;box-shadow:0 12px 35px #0008;font-family:Inter,sans-serif;touch-action:manipulation}#sandboxHud button{touch-action:manipulation}#sandboxHud .swatch{width:34px;height:34px;border:2px solid #ffffff66;border-radius:9px}#sandboxHud .swatch[aria-pressed=true]{outline:3px solid #facc15;outline-offset:2px}#sandboxHud[hidden]{display:none!important}
   </style>
 </head>
 <body>
@@ -148,6 +150,23 @@
     <a href="/account" style="display:inline-block;margin-left:10px;color:#fecaca;font-weight:700;text-decoration:underline;">Account page</a>
   </div>
 </div>
+
+  <button id="sandboxToggleBtn" title="Enter creative sandbox" class="fixed top-3 left-36 z-30 h-11 px-3.5 rounded-2xl bg-violet-700/95 hover:bg-violet-600 text-white font-bold text-xs sm:text-sm border-2 border-violet-300 shadow-lg transition active:scale-95">🧱 SANDBOX</button>
+  <section id="sandboxHud" hidden aria-label="Sandbox building tools">
+    <div class="flex items-center justify-between gap-2 mb-2"><strong class="text-lg">🧱 Creative Sandbox</strong><button id="sandboxExitBtn" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold">EXIT</button></div>
+    <p class="text-xs text-violet-200 mb-3">Click to place • Right-click to delete • Builds save on this device</p>
+    <div class="text-xs font-bold text-violet-200 mb-2">BLOCK MATERIAL</div>
+    <div id="sandboxPalette" class="flex flex-wrap gap-2 mb-3">
+      <button class="swatch" data-build-type="wood" style="background:#a16207" aria-label="Wood block" aria-pressed="true"></button>
+      <button class="swatch" data-build-type="stone" style="background:#94a3b8" aria-label="Stone block" aria-pressed="false"></button>
+      <button class="swatch" data-build-type="grass" style="background:#22c55e" aria-label="Grass block" aria-pressed="false"></button>
+      <button class="swatch" data-build-type="ice" style="background:#7dd3fc" aria-label="Ice block" aria-pressed="false"></button>
+      <button class="swatch" data-build-type="brick" style="background:#b45309" aria-label="Brick block" aria-pressed="false"></button>
+      <button class="swatch" data-build-type="glass" style="background:#bae6fd" aria-label="Glass block" aria-pressed="false"></button>
+    </div>
+    <div class="flex items-center gap-2"><label class="text-xs font-bold" for="sandboxBlockSize">SIZE</label><select id="sandboxBlockSize" class="rounded-lg bg-slate-900 px-2 py-1.5 text-sm"><option value="32">Small</option><option value="48" selected>Medium</option><option value="64">Large</option></select><button id="sandboxUndoBtn" class="rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-bold">UNDO</button><button id="sandboxClearBtn" class="rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-bold">CLEAR</button></div>
+    <div id="sandboxCount" class="mt-2 text-[11px] text-violet-200">0 blocks placed</div>
+  </section>
 
   <!-- Game Canvas -->
   <canvas id="gameCanvas"></canvas>
@@ -2674,6 +2693,11 @@
         ctx.strokeStyle = '#451a03';
         ctx.lineWidth = 2;
         ctx.stroke();
+      } else if (p.type === "build") {
+        const mat = sandboxMaterials[p.material] || sandboxMaterials.wood;
+        ctx.fillStyle = mat.color; ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeStyle = mat.edge; ctx.lineWidth = 3; ctx.strokeRect(p.x + 1.5, p.y + 1.5, p.w - 3, p.h - 3);
+        ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x + 5, p.y + 5); ctx.lineTo(p.x + p.w - 5, p.y + 5); ctx.stroke();
       } else if (p.type === 'sand') {
         ctx.fillStyle = '#fde68a';
         ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -2814,6 +2838,7 @@
     });
 
     canvas.addEventListener('mousedown', (e) => {
+      if (sandboxActive) { e.preventDefault(); updatePointerPosition(e.clientX, e.clientY); if (e.button === 2) eraseSandboxBlock(e.clientX, e.clientY); else if (e.button === 0) placeSandboxBlock(e.clientX, e.clientY); return; }
       if (e.button !== 0) return;
       sfx.init();
       updatePointerPosition(e.clientX, e.clientY);
@@ -2841,6 +2866,7 @@
       if (e.touches.length > 0) {
         sfx.init();
         const t = e.touches[0];
+        if (sandboxActive) { updatePointerPosition(t.clientX, t.clientY); placeSandboxBlock(t.clientX, t.clientY); return; }
         updatePointerPosition(t.clientX, t.clientY);
 
         if (state.computerOpen || state.drawerOpen) return;
@@ -3482,6 +3508,90 @@
         sfx.playSurfaceSlap('snow', 0.7);
       }
     });
+
+    // CREATIVE SANDBOX: locally saved build blocks, isolated from public lobbies.
+    const SANDBOX_STORAGE_KEY = "monkey_earth_sandbox_blocks_v1";
+    const sandboxBlocks = [];
+    let sandboxActive = false;
+    let sandboxSelectedType = "wood";
+    const sandboxMaterials = {
+      wood: { color: "#a16207", edge: "#713f12" }, stone: { color: "#94a3b8", edge: "#475569" },
+      grass: { color: "#22c55e", edge: "#166534" }, ice: { color: "#7dd3fc", edge: "#0369a1" },
+      brick: { color: "#b45309", edge: "#7c2d12" }, glass: { color: "#bae6fd", edge: "#0284c7" }
+    };
+    function saveSandboxBlocks() {
+      try { localStorage.setItem(SANDBOX_STORAGE_KEY, JSON.stringify(sandboxBlocks)); } catch (e) { triggerToast("Could not save this build on your device."); }
+      const count = document.getElementById("sandboxCount");
+      if (count) count.textContent = sandboxBlocks.length + " blocks placed";
+    }
+    function loadSandboxBlocks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SANDBOX_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) saved.slice(0, 300).forEach(b => {
+          if (!b || !sandboxMaterials[b.material] || ![32,48,64].includes(Number(b.w)) || !Number.isFinite(b.x) || !Number.isFinite(b.y)) return;
+          const block = { x: Number(b.x), y: Number(b.y), w: Number(b.w), h: Number(b.w), type: "build", material: b.material, label: "Player block" };
+          sandboxBlocks.push(block); PLATFORMS.push(block);
+        });
+      } catch (e) {}
+      saveSandboxBlocks();
+    }
+    function setSandboxActive(enabled) {
+      sandboxActive = Boolean(enabled);
+      document.getElementById("sandboxHud").hidden = !sandboxActive;
+      document.getElementById("sandboxToggleBtn").textContent = sandboxActive ? "🧱 BUILDING ON" : "🧱 SANDBOX";
+      document.getElementById("sandboxToggleBtn").classList.toggle("bg-violet-950", sandboxActive);
+      if (sandboxActive) {
+        teardownMultiplayer(); state.lobbyId = "SANDBOX";
+        document.getElementById("hudLobbyCode").textContent = "SANDBOX";
+        document.getElementById("hudNetText").textContent = "PRIVATE • LOCAL CREATIVE MODE";
+        document.getElementById("hudPlayerCount").textContent = "1";
+        state.remotePlayers = {};
+        triggerToast("🧱 Sandbox enabled! Your build is private and saved on this device.");
+      } else {
+        triggerToast("Sandbox closed. Your blocks are still saved.");
+      }
+      state.mouse.isDown = false; state.mouse.justPressed = false;
+    }
+    function sandboxWorldPoint(clientX, clientY) {
+      return { x: clientX - canvas.width / 2 + state.camera.x, y: clientY - canvas.height / 2 + state.camera.y };
+    }
+    function placeSandboxBlock(clientX, clientY) {
+      if (sandboxBlocks.length >= 300) { triggerToast("Build limit reached (300 blocks)."); return; }
+      const p = sandboxWorldPoint(clientX, clientY);
+      const size = Number(document.getElementById("sandboxBlockSize").value) || 48;
+      const x = Math.round((p.x - size / 2) / 16) * 16;
+      const y = Math.round((p.y - size / 2) / 16) * 16;
+      if (sandboxBlocks.some(b => Math.abs(b.x - x) < 2 && Math.abs(b.y - y) < 2 && b.w === size)) return;
+      const block = { x, y, w: size, h: size, type: "build", material: sandboxSelectedType, label: "Player block" };
+      sandboxBlocks.push(block); PLATFORMS.push(block); saveSandboxBlocks();
+    }
+    function eraseSandboxBlock(clientX, clientY) {
+      const p = sandboxWorldPoint(clientX, clientY);
+      for (let i = sandboxBlocks.length - 1; i >= 0; i--) {
+        const b = sandboxBlocks[i];
+        if (p.x >= b.x - 5 && p.x <= b.x + b.w + 5 && p.y >= b.y - 5 && p.y <= b.y + b.h + 5) {
+          sandboxBlocks.splice(i, 1); const at = PLATFORMS.indexOf(b); if (at >= 0) PLATFORMS.splice(at, 1);
+          saveSandboxBlocks(); return;
+        }
+      }
+    }
+    loadSandboxBlocks();
+    document.getElementById("sandboxToggleBtn").addEventListener("click", () => setSandboxActive(!sandboxActive));
+    document.getElementById("sandboxExitBtn").addEventListener("click", () => setSandboxActive(false));
+    document.getElementById("sandboxPalette").addEventListener("click", e => {
+      const btn = e.target.closest("[data-build-type]"); if (!btn) return;
+      sandboxSelectedType = btn.dataset.buildType;
+      document.querySelectorAll("#sandboxPalette [data-build-type]").forEach(el => el.setAttribute("aria-pressed", String(el === btn)));
+    });
+    document.getElementById("sandboxUndoBtn").addEventListener("click", () => {
+      const b = sandboxBlocks.pop(); if (b) { const i = PLATFORMS.indexOf(b); if (i >= 0) PLATFORMS.splice(i, 1); saveSandboxBlocks(); }
+    });
+    document.getElementById("sandboxClearBtn").addEventListener("click", () => {
+      sandboxBlocks.forEach(b => { const i = PLATFORMS.indexOf(b); if (i >= 0) PLATFORMS.splice(i, 1); });
+      sandboxBlocks.length = 0; saveSandboxBlocks(); triggerToast("Build cleared.");
+    });
+    canvas.addEventListener("contextmenu", e => { if (sandboxActive) { e.preventDefault(); eraseSandboxBlock(e.clientX, e.clientY); } });
+    // End creative sandbox tools.
 
     // Main Update & Render Loop
     let lastFrameTime = performance.now();
