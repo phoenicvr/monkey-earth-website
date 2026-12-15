@@ -1,0 +1,3244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monkey Earth 2D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1e293b;
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    /* Custom scrollbar for settings drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 146, 60, 0.7);
+      border-radius: 999px;
+    }
+    .scratch-badge {
+      background: linear-gradient(180deg, #ff9914 0%, #f27405 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+      text-shadow: 0 1.5px 0 rgba(124, 45, 18, 0.6);
+    }
+    .rock-btn {
+      background: radial-gradient(circle at 35% 30%, #94a3b8 0%, #64748b 65%, #475569 100%);
+      border: 3px solid #334155;
+      box-shadow: 0 4px 0 #1e293b, 0 6px 12px rgba(0,0,0,0.35);
+      transition: transform 0.1s ease;
+    }
+    .rock-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e293b, 0 3px 6px rgba(0,0,0,0.35);
+    }
+    .drawer-panel {
+      background: rgba(203, 213, 225, 0.94);
+      backdrop-filter: blur(8px);
+      border-right: 4px solid #64748b;
+      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.35);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      outline: none;
+      border: 2px solid #475569;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #334155;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <!-- Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top-Left Rock Pause/Menu Button -->
+  <button id="pauseBtn" title="Menu & Settings (Esc)" class="rock-btn fixed top-3 left-3 z-30 w-12 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-lg">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round">
+      <line x1="9" y1="6" x2="9" y2="18"></line>
+      <line x1="15" y1="6" x2="15" y2="18"></line>
+    </svg>
+  </button>
+
+  <!-- Top-Left Quick COMPUTER Terminal Button -->
+  <button id="openComputerBtn" title="Open Stump Computer (E)" class="fixed top-3 left-16 z-30 h-11 px-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-emerald-400 font-bold text-xs sm:text-sm tracking-wider border-2 border-emerald-400/80 shadow-lg flex items-center gap-2 transition active:scale-95">
+    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span>🖥️ COMPUTER</span>
+  </button>
+
+  <!-- Top-Center Mini Controls / Status Pill -->
+  <div id="topHintPill" class="fixed top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none hidden lg:flex items-center gap-2 bg-slate-900/75 text-white px-4 py-1.5 rounded-full text-xs sm:text-sm border border-white/20 shadow-lg backdrop-blur-sm">
+    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="zoneIndicator">🎄 Christmas Lobby</span>
+    <span class="text-slate-400">•</span>
+    <span class="text-amber-300 font-semibold">Swing your arms to push, climb & jump • [R] Respawn</span>
+  </div>
+
+  <!-- Top-Right Scratch-Style Orange Lobby Badges -->
+  <div class="fixed top-3 right-3 z-20 flex flex-col items-end gap-2 pointer-events-none">
+    <div class="scratch-badge px-3.5 py-1 rounded-xl text-white font-bold text-sm sm:text-base tracking-wide">
+      You are in lobby: <span id="hudLobbyCode">EARTH</span>
+    </div>
+    <div class="scratch-badge px-3.5 py-1 rounded-xl text-white font-bold text-sm sm:text-base tracking-wide">
+      Players in lobby: <span id="hudPlayerCount">1</span>
+    </div>
+    <div id="hudNetPill" class="px-3 py-1 rounded-xl font-bold text-xs tracking-wide border-2 border-white shadow-md bg-emerald-600/95 text-white flex items-center gap-1.5">
+      <span id="hudNetDot" class="inline-block w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+      <span id="hudNetText">ONLINE • LOBBY: EARTH (1 PLAYER)</span>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Quick Action Buttons (Teleport to Lobby / Toggle Rain / Audio) -->
+  <div class="fixed bottom-3 left-3 z-20 flex items-center gap-2">
+    <button id="respawnStumpBtn" title="Respawn in Christmas Lobby (R)" class="bg-amber-700/90 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-amber-300/60 shadow-lg transition active:scale-95">
+      🎄 Lobby Spawn [R]
+    </button>
+    <button id="quickRainBtn" class="bg-sky-700/90 hover:bg-sky-600 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-sky-300/60 shadow-lg transition active:scale-95">
+      ❄️ Snow: ON
+    </button>
+  </div>
+
+  <!-- Bottom-Right Mobile / Touch Slide & Hop Assist Button -->
+  <div class="fixed bottom-3 right-3 z-20 flex items-center gap-2">
+    <button id="pushAssistBtn" class="bg-orange-500/90 hover:bg-orange-400 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border-2 border-white shadow-lg transition active:scale-95">
+      ✋ Arm Push
+    </button>
+  </div>
+
+  <!-- Gorilla Tag Retro CRT Stump Computer Modal UI -->
+  <div id="computerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-5">
+    <div class="w-full max-w-3xl rounded-3xl bg-slate-800 border-4 border-slate-600 shadow-2xl overflow-hidden flex flex-col">
+      <!-- Bezel Header -->
+      <div class="bg-slate-900 px-4 py-3 border-b-2 border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span class="font-mono font-bold text-emerald-300 text-sm sm:text-base tracking-wider">MONKEY-OS v2.6 // STUMP TERMINAL</span>
+        </div>
+        <button id="closeComputerBtn" class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm shadow transition active:scale-95">
+          ✕ EXIT [ESC]
+        </button>
+      </div>
+
+      <!-- CRT Screen Container -->
+      <div class="bg-[#041f18] text-emerald-300 font-mono p-4 sm:p-5 relative overflow-y-auto max-h-[82vh]" style="box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.85);">
+        <!-- Tab Bar -->
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button data-comp-tab="room" class="comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-400 bg-emerald-500/25 text-emerald-200 transition">
+            📡 ROOM
+          </button>
+          <button data-comp-tab="name" class="comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-700/70 bg-emerald-950/60 text-emerald-400 hover:border-emerald-400 transition">
+            🏷️ NAME
+          </button>
+          <button data-comp-tab="color" class="comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-700/70 bg-emerald-950/60 text-emerald-400 hover:border-emerald-400 transition">
+            🎨 COLOR
+          </button>
+        </div>
+
+        <!-- TAB 1: ROOM -->
+        <div id="compTabRoom" class="comp-tab-panel space-y-4">
+          <div class="p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-500/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs sm:text-sm text-emerald-400">CURRENT ROOM CODE:</span>
+              <span id="compCurrentRoomDisplay" class="text-base sm:text-lg font-extrabold text-amber-300 tracking-widest">EARTH</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="compRoomInput" type="text" maxlength="10" placeholder="ENTER CODE..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/60 border-2 border-emerald-500/60 text-emerald-200 font-bold uppercase tracking-widest focus:outline-none focus:border-amber-300" />
+              <button id="compJoinRoomBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+                JOIN ROOM
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-2.5">
+              <button id="compRandomRoomBtn" class="py-2 px-2 rounded-xl bg-sky-600/80 hover:bg-sky-500 text-white font-bold text-xs transition active:scale-95">
+                🎲 RANDOM PUBLIC
+              </button>
+              <button id="compCopyRoomBtn" class="py-2 px-2 rounded-xl bg-amber-500/85 hover:bg-amber-400 text-slate-950 font-bold text-xs transition active:scale-95">
+                📋 COPY CODE
+              </button>
+              <button id="compDisconnectBtn" class="py-2 px-2 rounded-xl bg-rose-700/85 hover:bg-rose-600 text-white font-bold text-xs transition active:scale-95">
+                🔌 DISCONNECT
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-500/40">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm font-bold text-emerald-300">CONNECTED MONKEYS IN LOBBY</span>
+              <span id="compPlayerListCount" class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">1 / 12</span>
+            </div>
+            <div id="compConnectedList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: NAME -->
+        <div id="compTabName" class="comp-tab-panel hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-500/40">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm text-emerald-400">ACTIVE MONKEY NAME:</span>
+              <span id="compCurrentNameDisplay" class="text-base sm:text-lg font-extrabold text-amber-300">Monkey01</span>
+            </div>
+            <div class="flex gap-2 mb-3">
+              <input id="compNameInput" type="text" maxlength="14" placeholder="TYPE NAME (MAX 14)..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/60 border-2 border-emerald-500/60 text-emerald-200 font-bold tracking-wider focus:outline-none focus:border-amber-300" />
+              <button id="compApplyNameBtn" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+                APPLY
+              </button>
+            </div>
+            <!-- Retro On-Screen Keyboard -->
+            <div id="retroKeyboard" class="space-y-1.5 select-none">
+              <!-- Rows injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: COLOR -->
+        <div id="compTabColor" class="comp-tab-panel hidden">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Left: Live Monkey Preview Canvas -->
+            <div class="md:col-span-5 flex flex-col items-center justify-center p-3 rounded-2xl bg-black/55 border border-emerald-500/40">
+              <div class="text-xs text-emerald-400 mb-1 tracking-wider">LIVE FUR PREVIEW</div>
+              <canvas id="monkeyPreviewCanvas" width="180" height="175" class="rounded-xl bg-slate-900/80 border border-emerald-700/60"></canvas>
+              <div id="compColorHexLabel" class="mt-2 text-xs font-bold text-amber-300">#D6D8DC • Classic White/Grey</div>
+            </div>
+
+            <!-- Right: Gorilla Tag 0-9 RGB Sliders + Hex Picker + 12 Swatches -->
+            <div class="md:col-span-7 space-y-3 p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-500/40">
+              <!-- 0-9 Gorilla Tag RGB Sliders -->
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-xs font-bold text-rose-400">RED: <span id="rgbRVal">8</span></span>
+                  <input id="compSliderR" type="range" min="0" max="9" value="8" class="flex-1 bg-rose-950">
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-xs font-bold text-emerald-400">GRN: <span id="rgbGVal">8</span></span>
+                  <input id="compSliderG" type="range" min="0" max="9" value="8" class="flex-1 bg-emerald-950">
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-xs font-bold text-sky-400">BLU: <span id="rgbBVal">9</span></span>
+                  <input id="compSliderB" type="range" min="0" max="9" value="9" class="flex-1 bg-sky-950">
+                </div>
+              </div>
+
+              <!-- Direct Hex Color Picker -->
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-emerald-700/50">
+                <label for="compHexPicker" class="text-xs font-bold text-emerald-300">CUSTOM HEX TINT:</label>
+                <div class="flex items-center gap-2">
+                  <input id="compHexPicker" type="color" value="#d6d8dc" class="w-10 h-8 rounded cursor-pointer bg-transparent border border-emerald-400" />
+                  <button id="compResetWhiteBtn" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
+                    DEFAULT WHITE
+                  </button>
+                </div>
+              </div>
+
+              <!-- 12 Preset Fur Color Swatches -->
+              <div>
+                <div class="text-[11px] text-emerald-400 mb-1.5">12 PRESET FUR COLORS:</div>
+                <div id="compPresetGrid" class="grid grid-cols-6 gap-1.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side Pause & Quick Drawer -->
+  <aside id="sideDrawer" class="drawer-panel fixed top-0 left-0 h-full w-80 max-w-[88vw] z-40 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col p-5 pt-16 overflow-y-auto">
+    <button id="closeDrawerBtn" class="absolute top-3 right-3 bg-slate-700 hover:bg-slate-600 text-white w-9 h-9 rounded-xl font-bold text-lg flex items-center justify-center shadow">
+      ✕
+    </button>
+
+    <div class="mb-4">
+      <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">MONKEY EARTH 2D</h1>
+      <p class="text-xs font-semibold text-slate-600">Grounded Arm-Swing Multiplayer Parkour</p>
+    </div>
+
+    <!-- Open Full Stump Computer CTA -->
+    <button id="drawerOpenComputerBtn" class="w-full mb-3.5 py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-emerald-400 font-bold text-sm border-2 border-emerald-500 shadow flex items-center justify-center gap-2 transition active:scale-95">
+      <span>🖥️ Open Stump Computer (Name & Color)</span>
+    </button>
+
+    <!-- Quick Fur Color Customization -->
+    <div class="bg-white/80 rounded-2xl p-3.5 mb-3.5 border-2 border-slate-400/60 shadow-sm">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-sm font-bold text-slate-800">Quick Fur Color</span>
+        <span id="furColorLabel" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">Classic White/Grey</span>
+      </div>
+      <!-- Quick Swatches -->
+      <div id="drawerPresetGrid" class="grid grid-cols-6 gap-1.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Player Name -->
+    <div class="bg-white/80 rounded-2xl p-3.5 mb-3.5 border-2 border-slate-400/60 shadow-sm">
+      <label for="playerNameInput" class="block text-sm font-bold text-slate-800 mb-1.5">Monkey Name</label>
+      <div class="flex gap-1.5">
+        <input id="playerNameInput" type="text" maxlength="14" placeholder="Monkey01" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-400 bg-white text-slate-800 font-bold text-sm focus:outline-none focus:border-orange-500" />
+        <button id="saveNameBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-3 py-1.5 rounded-xl text-sm shadow">
+          Set
+        </button>
+      </div>
+    </div>
+
+    <!-- Lobby Selector -->
+    <div class="bg-white/80 rounded-2xl p-3.5 mb-3.5 border-2 border-slate-400/60 shadow-sm">
+      <div class="flex items-center justify-between mb-1">
+        <label for="lobbyCodeInput" class="block text-sm font-bold text-slate-800">Online Room Code</label>
+        <button id="copyRoomBtn" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow transition active:scale-95">
+          📋 Copy Room Code
+        </button>
+      </div>
+      <div class="flex gap-1.5 mb-2">
+        <input id="lobbyCodeInput" type="text" maxlength="10" value="EARTH" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-400 bg-white text-slate-800 font-bold text-sm uppercase focus:outline-none focus:border-orange-500" />
+        <button id="joinLobbyBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-sm shadow">
+          Join
+        </button>
+      </div>
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+        <span id="mpSyncStatus">Multiplayer: Connecting...</span>
+        <span id="myUidShort" class="font-mono text-[10px] text-slate-500">Slot -</span>
+      </div>
+    </div>
+
+    <!-- World Controls -->
+    <div class="bg-white/80 rounded-2xl p-3.5 mb-3.5 border-2 border-slate-400/60 shadow-sm space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-slate-800">Snow Particles</span>
+        <button id="drawerRainBtn" class="px-3 py-1 rounded-xl font-bold text-xs bg-slate-500 text-white shadow">
+          OFF
+        </button>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-sm font-bold text-slate-800">Sound Effects</span>
+          <span id="volumeLabel" class="text-xs font-bold text-slate-600">80%</span>
+        </div>
+        <input id="volumeSlider" type="range" min="0" max="100" value="80" class="w-full bg-slate-300">
+      </div>
+    </div>
+
+    <!-- Quick Teleport Locations -->
+    <div class="bg-white/80 rounded-2xl p-3.5 border-2 border-slate-400/60 shadow-sm">
+      <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Fast Travel</div>
+      <div class="grid grid-cols-2 gap-1.5 text-xs font-bold">
+        <button data-tp="lobby" class="tp-btn bg-amber-700 hover:bg-amber-600 text-white py-2 rounded-xl shadow">🎄 Xmas Lobby</button>
+        <button data-tp="snow" class="tp-btn bg-sky-600 hover:bg-sky-500 text-white py-2 rounded-xl shadow">🌲 Forest</button>
+        <button data-tp="shop" class="tp-btn bg-emerald-700 hover:bg-emerald-600 text-white py-2 rounded-xl shadow">🛒 Shop Door</button>
+        <button data-tp="beach" class="tp-btn bg-amber-500 hover:bg-amber-400 text-slate-950 py-2 rounded-xl shadow">🏖️ Beach Cove</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification Banner -->
+  <div id="eventToast" class="fixed top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 transition-opacity duration-300 bg-slate-900/90 text-white font-bold px-5 py-2 rounded-2xl border-2 border-orange-400 shadow-2xl text-sm sm:text-base">
+    Connected!
+  </div>
+
+  <div id="loadingScreen" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950 text-white">
+    <div class="text-center"><div class="text-6xl mb-4 animate-bounce">🎄</div><div class="text-2xl font-bold">Loading Winter Shop...</div><div class="text-sky-200 text-sm mt-2">Flurries are on the way</div></div>
+  </div>
+  <div id="shopPanel" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-3xl border-4 border-red-700 bg-gradient-to-b from-red-950 to-emerald-950 p-5 text-white shadow-2xl">
+      <div class="flex items-center justify-between mb-3"><h2 class="text-2xl font-bold">🎄 Winter Cosmetics</h2><button id="closeShopBtn" class="rounded-xl bg-white/15 px-3 py-2 font-bold">✕</button></div>
+      <p class="text-sky-100 text-sm mb-4">Pick a festive look. Both cosmetics are free!</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button data-hat="tophat" class="rounded-2xl border-2 border-amber-300 bg-white/10 p-4 text-center hover:bg-white/20"><div class="text-5xl">🎩</div><div class="font-bold mt-2">Top Hat</div><div class="text-xs text-emerald-200">FREE</div></button>
+        <button data-hat="santa" class="rounded-2xl border-2 border-red-300 bg-white/10 p-4 text-center hover:bg-white/20"><div class="text-5xl">🎅</div><div class="font-bold mt-2">Santa Hat</div><div class="text-xs text-emerald-200">FREE</div></button>
+        <button data-hat="none" class="col-span-2 rounded-xl bg-slate-700 p-2 font-bold">Remove equipped hat</button>
+      </div>
+      <p class="text-xs text-sky-100 mt-4">Press E at the exit to return to Forest.</p>
+    </div>
+  </div>
+
+  <!-- Main Game Script -->
+  <script>
+    // =========================================================================
+    // 1. PROCEDURAL WEB AUDIO SOUND EFFECTS (Zero external sound assets)
+    // =========================================================================
+    const sfx = {
+      ctx: null,
+      volume: 0.8,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      musicTimer: null,
+      musicOn: false,
+      startMusic() {
+        this.init(); if (!this.ctx || this.musicOn) return; this.musicOn = true;
+        const notes = [392, 494, 587, 494, 440, 523, 659, 523]; let i = 0;
+        const playNote = () => {
+          if (!this.musicOn || !this.ctx || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = notes[i++ % notes.length];
+          gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(0.035 * this.volume, now + 0.04); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.44);
+        };
+        playNote(); this.musicTimer = setInterval(playNote, 520);
+      },
+      stopMusic() { this.musicOn = false; if (this.musicTimer) clearInterval(this.musicTimer); this.musicTimer = null; },
+      playSurfaceSlap(material = 'snow', intensity = 0.75) {
+        if (!this.ctx || this.volume <= 0.01) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const baseFreq = material === 'snow' ? 190 : material === 'bark' ? 145 : 170;
+          osc.type = material === 'snow' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.08);
+
+          const peak = Math.min(0.35, 0.22 * intensity * this.volume);
+          gain.gain.setValueAtTime(peak, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } catch (e) {}
+      },
+      playSplash() {
+        if (!this.ctx || this.volume <= 0.01) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+          gain.gain.setValueAtTime(0.2 * this.volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } catch (e) {}
+      },
+      playKeyBeep(freq = 640) {
+        if (!this.ctx || this.volume <= 0.01) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.07 * this.volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } catch (e) {}
+      }
+    };
+
+    let toastTimer = null;
+    function triggerToast(message) {
+      const toastEl = document.getElementById('eventToast');
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 2. WORLD DEFINITION: ENCLOSED DIRT CANYON BOWL, SNOWY FOREST & XMAS LOBBY
+    // =========================================================================
+    // Layout faithfully recreates image_663ea2.jpg:
+    // - Left (-1850 to -1250): Sunny Beach accessed via the glowing "Beach" doorway
+    // - Center (-1150 to +1050): Towering brown dirt canyon pit with overhanging upper rim,
+    //   smooth snowy floor for ice/snow sliding, 8 tall bare branched trees, and "Beach" + "Shop" doors
+    // - Right (+1050 to +1680): Connected brown dirt Lobby/Spawn cave with Christmas tree
+    //   and recessed dark alcove housing the MONKEY-OS CRT Computer
+    const WORLD = {
+      gravity: 1360,
+      airDrag: 0.997,
+      snowSlideRetention: 0.94,
+      groundSlideRetention: 0.92,
+      restitution: 0.24,
+      surfaceGrip: 0.68,
+      pushStrength: 470,
+      maxSpeed: 1120,
+      waterLevelY: 305,
+      waterLeftX: -1880,
+      waterRightX: -1490,
+      computerZone: { x: 1455, y: 235, radius: 135 },
+      doorways: {
+        beachPortal: { x: -130, y: 185, w: 92, h: 155, destX: -1395, destY: 275, label: 'Beach' },
+        beachReturn: { x: -1285, y: 185, w: 85, h: 155, destX: -84, destY: 275, label: 'Forest' },
+        shopBooth:   { x: 525, y: 185, w: 96, h: 155, label: 'Shop' },
+        shopReturn: { x: 1900, y: 185, w: 110, h: 155, destX: 0, destY: 275, label: 'Forest' }
+      },
+      spawns: {
+        lobby: { x: 1210, y: 275 },
+        snow:  { x: 160, y: 270 },
+        shop:  { x: 2450, y: 275 },
+        beach: { x: -1395, y: 275 }
+      }
+    };
+
+    // Solid platforms, dirt canyon bowl walls, overhanging upper rim, decorative tree geometry,
+    // and the lower-right Christmas Tree Lobby/Spawn room with a clear spawn floor
+    const PLATFORMS = [
+      // --- MAIN SNOWY CANYON FLOOR (Smooth continuous surface for effortless ground sliding) ---
+      { x: -1150, y: 340, w: 2200, h: 180, type: 'snow', label: 'Forest Floor' },
+
+      // --- TOWERING BROWN DIRT CANYON BOWL WALLS & OVERHANGING UPPER LIP ---
+      // Left massive vertical brown dirt cliff wall
+      { x: -1230, y: -760, w: 80, h: 1280, type: 'dirt', label: 'Left Canyon Wall' },
+      // Left overhanging upper dirt lip curving inward near top
+      { x: -1230, y: -840, w: 540, h: 85, type: 'dirt', label: 'Left Upper Rim' },
+      { x: -690, y: -785, w: 220, h: 55, type: 'dirt', label: 'Left Inner Lip' },
+
+      // Right upper brown dirt cliff wall (above the Lobby tunnel opening Y: 135..340)
+      { x: 1050, y: -760, w: 85, h: 895, type: 'dirt', label: 'Right Canyon Wall' },
+      // Right overhanging upper dirt lip curving inward near top
+      { x: 540, y: -840, w: 595, h: 85, type: 'dirt', label: 'Right Upper Rim' },
+      { x: 340, y: -785, w: 220, h: 55, type: 'dirt', label: 'Right Inner Lip' },
+
+      // --- LOWER-RIGHT DIRT LOBBY / SPAWN ROOM (with Christmas Tree, 2 White Blocks & Computer Alcove) ---
+      // Lobby floor seamlessly flush at Y = 340 so players can slide straight out into the snowy canyon
+      { x: 1050, y: 340, w: 660, h: 180, type: 'dirt', label: 'Lobby Dirt Floor' },
+      // Lobby angled/stepped dirt roof
+      { x: 1050, y: 90, w: 660, h: 48, type: 'dirt', label: 'Lobby Roof' },
+      // Lobby far-right enclosed dirt wall
+      { x: 1645, y: 90, w: 65, h: 430, type: 'dirt', label: 'Lobby Right Wall' },
+      // Separate winter cosmetics shop zone
+      { x: 1710, y: 340, w: 1240, h: 180, type: 'wood', label: 'Winter Shop Walkway and Floor' },
+      { x: 2050, y: 70, w: 900, h: 45, type: 'dirt', label: 'Winter Shop Roof' },
+      { x: 2050, y: 70, w: 45, h: 450, type: 'dirt', label: 'Winter Shop Left Wall' },
+      { x: 2905, y: 70, w: 45, h: 450, type: 'dirt', label: 'Winter Shop Right Wall' },
+      // Spawn area kept clear: removed the two obstructive decorative stone blocks.
+      // Recessed Computer Desk ledge inside the dark back wall alcove
+      { x: 1412, y: 266, w: 96, h: 16, type: 'wood', label: 'Alcove Desk' },
+
+      // --- TALL BARE/SPINDLY DARK-BROWN TREES WITH THIN CLIMBABLE BRANCHES ---
+      // Tree 1 (Far Left Tall Bare Tree)
+      { x: -940, y: -390, w: 24, h: 730, type: 'bark', climbable: true },
+      { x: -1025, y: 140, w: 85, h: 12, type: 'branch' },
+      { x: -916, y: 75, w: 90, h: 12, type: 'branch' },
+      { x: -1035, y: -15, w: 95, h: 12, type: 'branch' },
+      { x: -916, y: -105, w: 88, h: 12, type: 'branch' },
+      { x: -1015, y: -205, w: 75, h: 12, type: 'branch' },
+      { x: -916, y: -290, w: 72, h: 12, type: 'branch' },
+
+      // Tree 2 (Shorter Foreground Bare Tree)
+      { x: -670, y: -140, w: 20, h: 480, type: 'bark', climbable: true },
+      { x: -740, y: 165, w: 70, h: 11, type: 'branch' },
+      { x: -650, y: 105, w: 74, h: 11, type: 'branch' },
+      { x: -735, y: 20, w: 65, h: 11, type: 'branch' },
+      { x: -650, y: -55, w: 62, h: 11, type: 'branch' },
+
+      // Tree 3 (Mid-Left Tall Bare Tree)
+      { x: -495, y: -310, w: 22, h: 650, type: 'bark', climbable: true },
+      { x: -575, y: 125, w: 80, h: 12, type: 'branch' },
+      { x: -473, y: 50, w: 84, h: 12, type: 'branch' },
+      { x: -580, y: -45, w: 85, h: 12, type: 'branch' },
+      { x: -473, y: -135, w: 78, h: 12, type: 'branch' },
+      { x: -565, y: -225, w: 70, h: 12, type: 'branch' },
+
+      // Tree 4 (Center-Left Tall Bare Tree near Beach Door)
+      { x: -305, y: -350, w: 24, h: 690, type: 'bark', climbable: true },
+      { x: -390, y: 110, w: 85, h: 12, type: 'branch' },
+      { x: -281, y: 30, w: 88, h: 12, type: 'branch' },
+      { x: -395, y: -65, w: 90, h: 12, type: 'branch' },
+      { x: -281, y: -160, w: 82, h: 12, type: 'branch' },
+      { x: -375, y: -255, w: 70, h: 12, type: 'branch' },
+
+      // Tree 5 (Center Tall Bare Tree)
+      { x: 125, y: -410, w: 26, h: 750, type: 'bark', climbable: true },
+      { x: 35, y: 135, w: 90, h: 12, type: 'branch' },
+      { x: 151, y: 65, w: 94, h: 12, type: 'branch' },
+      { x: 30, y: -30, w: 95, h: 12, type: 'branch' },
+      { x: 151, y: -125, w: 90, h: 12, type: 'branch' },
+      { x: 40, y: -220, w: 85, h: 12, type: 'branch' },
+      { x: 151, y: -310, w: 76, h: 12, type: 'branch' },
+
+      // Tree 6 (Center-Right Tall Bare Tree)
+      { x: 345, y: -330, w: 22, h: 670, type: 'bark', climbable: true },
+      { x: 265, y: 120, w: 80, h: 12, type: 'branch' },
+      { x: 367, y: 40, w: 82, h: 12, type: 'branch' },
+      { x: 260, y: -55, w: 85, h: 12, type: 'branch' },
+      { x: 367, y: -150, w: 78, h: 12, type: 'branch' },
+      { x: 275, y: -240, w: 70, h: 12, type: 'branch' },
+
+      // Tree 7 (Right Bare Tree near Shop & Lobby Tunnel)
+      { x: 765, y: -300, w: 22, h: 640, type: 'bark', climbable: true },
+      { x: 685, y: 130, w: 80, h: 12, type: 'branch' },
+      { x: 787, y: 55, w: 84, h: 12, type: 'branch' },
+      { x: 680, y: -40, w: 85, h: 12, type: 'branch' },
+      { x: 787, y: -135, w: 76, h: 12, type: 'branch' },
+      { x: 695, y: -220, w: 68, h: 12, type: 'branch' },
+
+      // --- CONNECTED BEACH COVE SUB-AREA (Through the glowing "Beach" doorway) ---
+      { x: -1940, y: 340, w: 700, h: 180, type: 'sand', label: 'Beach Sand' },
+      { x: -1940, y: -120, w: 60, h: 640, type: 'dirt', label: 'Beach West Cliff' },
+      { x: -1240, y: -120, w: 60, h: 640, type: 'dirt', label: 'Beach East Wall' },
+      { x: -1740, y: 278, w: 180, h: 22, type: 'wood', label: 'Floating Beach Pier' }
+    ];
+
+    // Special Interactive Objects (Canopy Zip-Ropes)
+    const SPECIALS = {
+      trampoline: {
+        x: -9999,
+        y: -9999,
+        w: 1,
+        h: 1,
+        bounceVy: -900,
+        compression: 0
+      },
+      slide: {
+        x1: -9999,
+        y1: -9999,
+        x2: -9998,
+        y2: -9998,
+        thickness: 1
+      },
+      ropes: [
+        // High Canyon Canopy Zip-Ropes connecting the bare trees
+        { x1: -916, y1: -105, x2: -495, y2: -135, sag: 28, color: '#38bdf8' },
+        { x1: -281, y1: -160, x2: 125, y2: -220, sag: 30, color: '#38bdf8' },
+        { x1: 151, y1: -125, x2: 765, y2: -135, sag: 32, color: '#f59e0b' }
+      ]
+    };
+
+    // Decorative background bare trees & dirt striations
+    const BG_DECOR = [
+      { x: -810, y: 340, h: 430, w: 14 },
+      { x: -405, y: 340, h: 510, w: 16 },
+      { x: -20, y: 340, h: 470, w: 15 },
+      { x: 455, y: 340, h: 490, w: 15 },
+      { x: 910, y: 340, h: 440, w: 14 }
+    ];
+
+    // =========================================================================
+    // 3. GAME STATE & FUR COLORS (12 Presets + Dynamic RGB/Hex Palette Builder)
+    // =========================================================================
+    const PRESET_FUR_COLORS = [
+      { id: 'white',    name: 'Classic White/Grey', hex: '#d6d8dc', rgb9: [8, 8, 9] },
+      { id: 'charcoal', name: 'Gorilla Charcoal',   hex: '#475569', rgb9: [3, 3, 4] },
+      { id: 'brown',    name: 'Chocolate Brown',    hex: '#7c3f1d', rgb9: [5, 2, 1] },
+      { id: 'banana',   name: 'Golden Banana',      hex: '#facc15', rgb9: [9, 7, 1] },
+      { id: 'mint',     name: 'Mint Green',         hex: '#34d399', rgb9: [2, 8, 5] },
+      { id: 'skyblue',  name: 'Sky Blue',           hex: '#38bdf8', rgb9: [2, 7, 9] },
+      { id: 'crimson',  name: 'Crimson Red',        hex: '#ef4444', rgb9: [9, 2, 2] },
+      { id: 'purple',   name: 'Royal Purple',       hex: '#a855f7', rgb9: [6, 3, 9] },
+      { id: 'orange',   name: 'Sunset Orange',      hex: '#f97316', rgb9: [9, 4, 1] },
+      { id: 'pink',     name: 'Bubblegum Pink',     hex: '#f472b6', rgb9: [9, 4, 7] },
+      { id: 'lime',     name: 'Toxic Lime',         hex: '#84cc16', rgb9: [5, 8, 1] },
+      { id: 'black',    name: 'Midnight Black',     hex: '#1e293b', rgb9: [1, 1, 2] }
+    ];
+
+    function clampByte(n) {
+      return Math.max(0, Math.min(255, Math.round(n)));
+    }
+
+    function hexToRgb(hex) {
+      const clean = String(hex || '#d6d8dc').replace('#', '');
+      if (clean.length !== 6) return { r: 214, g: 216, b: 220 };
+      const num = parseInt(clean, 16);
+      if (Number.isNaN(num)) return { r: 214, g: 216, b: 220 };
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = (v) => clampByte(v).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function buildFurPaletteFromHex(hex, labelName = 'Custom Fur') {
+      const { r, g, b } = hexToRgb(hex);
+      const base = rgbToHex(r, g, b);
+      const shade = rgbToHex(r * 0.62, g * 0.62, b * 0.62);
+      const highlight = rgbToHex(
+        r + (255 - r) * 0.42,
+        g + (255 - g) * 0.42,
+        b + (255 - b) * 0.42
+      );
+      return { name: labelName, base, shade, highlight };
+    }
+
+    const STORAGE_KEYS = {
+      name: 'monkey_earth_2d_player_name',
+      colorHex: 'monkey_earth_2d_fur_hex',
+      colorName: 'monkey_earth_2d_fur_name',
+      hat: 'monkey_earth_2d_equipped_hat'
+    };
+
+    const savedName = (() => {
+      try {
+        const v = localStorage.getItem(STORAGE_KEYS.name);
+        return v ? v.trim().slice(0, 14) : '';
+      } catch (e) {
+        return '';
+      }
+    })();
+
+    const savedColorHex = (() => {
+      try {
+        const v = localStorage.getItem(STORAGE_KEYS.colorHex);
+        return /^#[0-9a-fA-F]{6}$/.test(v || '') ? v.toLowerCase() : '#d6d8dc';
+      } catch (e) {
+        return '#d6d8dc';
+      }
+    })();
+
+    const savedColorName = (() => {
+      try {
+        return localStorage.getItem(STORAGE_KEYS.colorName) || 'Classic White/Grey';
+      } catch (e) {
+        return 'Classic White/Grey';
+      }
+    })();
+
+    const savedHat = (() => {
+      try {
+        const value = localStorage.getItem(STORAGE_KEYS.hat) || 'none';
+        return ['none', 'santa', 'tophat', 'sunglasses'].includes(value) ? value : 'none';
+      } catch (e) {
+        return 'none';
+      }
+    })();
+
+    const state = {
+      lobbyId: 'EARTH',
+      rainEnabled: true,
+      drawerOpen: false,
+      computerOpen: false,
+      activeComputerTab: 'room',
+      nearComputer: false,
+      nearDoorway: null,
+      hatStyle: 'none',
+      keys: {
+        left: false,
+        right: false,
+        jumpPressed: false
+      },
+      mouse: {
+        screenX: window.innerWidth * 0.6,
+        screenY: window.innerHeight * 0.5,
+        worldX: 0,
+        worldY: 0,
+        isDown: false,
+        justPressed: false
+      },
+      camera: {
+        x: 1210,
+        y: 235,
+        shake: 0
+      },
+      particles: [],
+      raindrops: [],
+      ripples: [],
+      remotePlayers: {} // keyed by peer/tab id
+    };
+
+    // Local Player Object (Spawns inside the Christmas Tree Dirt Lobby)
+    const player = {
+      id: 'local-' + Math.random().toString(36).slice(2, 9),
+      name: savedName || ('Monkey' + Math.floor(10 + Math.random() * 89)),
+      x: WORLD.spawns.lobby.x,
+      y: WORLD.spawns.lobby.y,
+      vx: 0,
+      vy: 0,
+      radius: 24,
+      color: savedColorHex,
+      colorName: savedColorName,
+      hat: savedHat,
+      armAngle: 0,
+      armExtend: 1.0,
+      armMaxLen: 84,
+      handX: WORLD.spawns.lobby.x + 84,
+      handY: WORLD.spawns.lobby.y - 6,
+      prevHandX: WORLD.spawns.lobby.x + 84,
+      prevHandY: WORLD.spawns.lobby.y - 6,
+      handContact: false,
+      isGrounded: false,
+      groundType: 'dirt',
+      slideParticleTimer: 0,
+      pushCooldown: 0,
+      facing: -1,
+      inWater: false,
+      squashX: 1,
+      squashY: 1
+    };
+
+    // Initialize Snowflakes
+    for (let i = 0; i < 160; i++) {
+      state.raindrops.push({
+        x: Math.random() * 2400 - 400,
+        y: Math.random() * 1400 - 600,
+        len: 14 + Math.random() * 14,
+        speed: 780 + Math.random() * 340
+      });
+    }
+
+    // =========================================================================
+    // 4. FREE P2P MULTIPLAYER MESH (PeerJS Slot Mesh + BroadcastChannel Sync)
+    // =========================================================================
+    const MAX_ROOM_SLOTS = 12;
+    let activePeer = null;
+    let mySlotIndex = -1;
+    let peerConnections = {}; // slotId -> DataConnection
+    let meshScanTimer = null;
+    let broadcastTimer = null;
+    let tabChannel = null;
+    let currentRoomSession = 0;
+
+    const mpSyncStatusEl = document.getElementById('mpSyncStatus');
+    const myUidShortEl = document.getElementById('myUidShort');
+
+    function sanitizeRoomCode(raw) {
+      const cleaned = String(raw || 'EARTH').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      return cleaned.slice(0, 10) || 'EARTH';
+    }
+
+    function getSlotPeerId(roomCode, slotIdx) {
+      return `monkey-earth-2d-${roomCode}-slot-${slotIdx}`;
+    }
+
+    function teardownMultiplayer() {
+      currentRoomSession++;
+      if (meshScanTimer) {
+        clearInterval(meshScanTimer);
+        meshScanTimer = null;
+      }
+      if (broadcastTimer) {
+        clearInterval(broadcastTimer);
+        broadcastTimer = null;
+      }
+      if (tabChannel) {
+        try {
+          tabChannel.postMessage({ type: 'leave', id: player.id });
+          tabChannel.close();
+        } catch (e) {}
+        tabChannel = null;
+      }
+      Object.values(peerConnections).forEach((conn) => {
+        try { conn.close(); } catch (e) {}
+      });
+      peerConnections = {};
+      if (activePeer) {
+        try { activePeer.destroy(); } catch (e) {}
+        activePeer = null;
+      }
+      mySlotIndex = -1;
+      state.remotePlayers = {};
+      updateLobbyHudCounts();
+    }
+
+    function buildStatePacket() {
+      return {
+        type: 'state',
+        id: player.id,
+        slot: mySlotIndex,
+        room: state.lobbyId,
+        name: player.name,
+        color: player.color,
+        hat: player.hat,
+        x: Math.round(player.x * 10) / 10,
+        y: Math.round(player.y * 10) / 10,
+        vx: Math.round(player.vx),
+        vy: Math.round(player.vy),
+        facing: player.facing,
+        handX: Math.round(player.handX * 10) / 10,
+        handY: Math.round(player.handY * 10) / 10,
+        handContact: Boolean(player.handContact),
+        armAngle: Number(player.armAngle.toFixed(3)),
+        armExtend: Number(player.armExtend.toFixed(3)),
+        ts: Date.now()
+      };
+    }
+
+    function handleIncomingRemotePacket(data) {
+      if (!data || data.id === player.id) return;
+      if (data.type === 'leave') {
+        delete state.remotePlayers[data.id];
+        updateLobbyHudCounts();
+        return;
+      }
+      if (data.type !== 'state') return;
+      if (sanitizeRoomCode(data.room) !== state.lobbyId) return;
+
+      const prev = state.remotePlayers[data.id];
+      state.remotePlayers[data.id] = {
+        ...data,
+        renderX: prev ? prev.renderX : data.x,
+        renderY: prev ? prev.renderY : data.y,
+        lastSeen: Date.now()
+      };
+      updateLobbyHudCounts();
+    }
+
+    function wirePeerDataConnection(conn) {
+      if (!conn || !conn.peer) return;
+      peerConnections[conn.peer] = conn;
+
+      conn.on('open', () => {
+        try {
+          conn.send(buildStatePacket());
+        } catch (e) {}
+        updateLobbyHudCounts();
+      });
+
+      conn.on('data', (payload) => {
+        handleIncomingRemotePacket(payload);
+      });
+
+      const cleanupConn = () => {
+        delete peerConnections[conn.peer];
+        // Remove any remote player tied to this peer connection
+        for (const [rid, rObj] of Object.entries(state.remotePlayers)) {
+          if (rObj.peerId === conn.peer || rid === conn.peer) {
+            delete state.remotePlayers[rid];
+          }
+        }
+        updateLobbyHudCounts();
+      };
+
+      conn.on('close', cleanupConn);
+      conn.on('error', cleanupConn);
+    }
+
+    function scanAndConnectRoomSlots(roomCode, sessionToken) {
+      if (!activePeer || activePeer.destroyed || activePeer.disconnected) return;
+      if (sessionToken !== currentRoomSession) return;
+
+      for (let slot = 0; slot < MAX_ROOM_SLOTS; slot++) {
+        if (slot === mySlotIndex) continue;
+        const targetPeerId = getSlotPeerId(roomCode, slot);
+        const existing = peerConnections[targetPeerId];
+        if (existing && existing.open) continue;
+        if (existing && !existing.open) {
+          delete peerConnections[targetPeerId];
+        }
+
+        try {
+          const conn = activePeer.connect(targetPeerId, { reliable: false });
+          if (conn) {
+            wirePeerDataConnection(conn);
+          }
+        } catch (e) {
+          // Ignore unavailable slots
+        }
+      }
+    }
+
+    function setupLocalTabChannel(roomCode) {
+      if (typeof BroadcastChannel === 'undefined') return;
+      try {
+        tabChannel = new BroadcastChannel(`monkey-earth-2d-room-${roomCode}`);
+        tabChannel.onmessage = (ev) => {
+          handleIncomingRemotePacket(ev.data);
+        };
+      } catch (e) {
+        tabChannel = null;
+      }
+    }
+
+    function startBroadcastLoop(roomCode, sessionToken) {
+      if (broadcastTimer) clearInterval(broadcastTimer);
+      // 30Hz real-time state broadcast (~33ms)
+      broadcastTimer = setInterval(() => {
+        if (sessionToken !== currentRoomSession) return;
+        const packet = buildStatePacket();
+        packet.peerId = activePeer ? activePeer.id : player.id;
+
+        // 1. Send over all active WebRTC PeerJS data channels
+        for (const [pid, conn] of Object.entries(peerConnections)) {
+          if (conn && conn.open) {
+            try {
+              conn.send(packet);
+            } catch (e) {
+              delete peerConnections[pid];
+            }
+          }
+        }
+
+        // 2. Send over instant same-browser BroadcastChannel fallback
+        if (tabChannel) {
+          try {
+            tabChannel.postMessage(packet);
+          } catch (e) {}
+        }
+
+        // 3. Prune stale remote players (no heartbeat > 4 seconds)
+        const now = Date.now();
+        let pruned = false;
+        for (const [rid, rObj] of Object.entries(state.remotePlayers)) {
+          if (now - (rObj.lastSeen || 0) > 4000) {
+            delete state.remotePlayers[rid];
+            pruned = true;
+          }
+        }
+        if (pruned) updateLobbyHudCounts();
+      }, 33);
+    }
+
+    function connectToMultiplayerRoom(rawRoomCode) {
+      const roomCode = sanitizeRoomCode(rawRoomCode);
+      state.lobbyId = roomCode;
+      document.getElementById('hudLobbyCode').textContent = roomCode;
+      document.getElementById('lobbyCodeInput').value = roomCode;
+
+      teardownMultiplayer();
+      const sessionToken = currentRoomSession;
+
+      setupLocalTabChannel(roomCode);
+      startBroadcastLoop(roomCode, sessionToken);
+
+      mpSyncStatusEl.textContent = 'Connecting to P2P Mesh...';
+      mpSyncStatusEl.className = 'text-amber-700 font-bold';
+      myUidShortEl.textContent = 'Claiming slot...';
+      updateLobbyHudCounts();
+
+      if (typeof window.Peer === 'undefined') {
+        mpSyncStatusEl.textContent = 'Local Tab Mesh Active';
+        myUidShortEl.textContent = 'Tab Sync';
+        return;
+      }
+
+      // Deterministic slot claiming: try slot 0, 1, 2... up to 11
+      const tryClaimSlot = (slotIdx) => {
+        if (sessionToken !== currentRoomSession) return;
+        if (slotIdx >= MAX_ROOM_SLOTS) {
+          mpSyncStatusEl.textContent = 'Room Full (12/12) • Tab Sync';
+          myUidShortEl.textContent = 'Full';
+          return;
+        }
+
+        const candidateId = getSlotPeerId(roomCode, slotIdx);
+        let peer;
+        try {
+          peer = new window.Peer(candidateId, { debug: 0 });
+        } catch (err) {
+          mpSyncStatusEl.textContent = 'Local Tab Sync Active';
+          return;
+        }
+
+        let settled = false;
+
+        peer.on('open', (assignedId) => {
+          if (sessionToken !== currentRoomSession) {
+            try { peer.destroy(); } catch (e) {}
+            return;
+          }
+          settled = true;
+          activePeer = peer;
+          mySlotIndex = slotIdx;
+          player.id = assignedId;
+
+          mpSyncStatusEl.textContent = 'ONLINE • P2P Synced';
+          mpSyncStatusEl.className = 'text-emerald-700 font-bold';
+          myUidShortEl.textContent = `Slot ${slotIdx + 1}/${MAX_ROOM_SLOTS}`;
+          updateLobbyHudCounts();
+
+          // Listen for incoming connections from peers joining later
+          peer.on('connection', (incomingConn) => {
+            wirePeerDataConnection(incomingConn);
+          });
+
+          peer.on('disconnected', () => {
+            if (sessionToken === currentRoomSession && !peer.destroyed) {
+              try { peer.reconnect(); } catch (e) {}
+            }
+          });
+
+          // Immediately connect to all other occupied slots in this room
+          scanAndConnectRoomSlots(roomCode, sessionToken);
+          meshScanTimer = setInterval(() => {
+            scanAndConnectRoomSlots(roomCode, sessionToken);
+          }, 3000);
+        });
+
+        peer.on('error', (err) => {
+          if (sessionToken !== currentRoomSession) return;
+          if (!settled) {
+            settled = true;
+            try { peer.destroy(); } catch (e) {}
+            if (err && err.type === 'unavailable-id') {
+              // Slot already taken by another player in this room -> claim next slot!
+              tryClaimSlot(slotIdx + 1);
+            } else {
+              mpSyncStatusEl.textContent = 'Tab Mesh Active (Offline Signaler)';
+              myUidShortEl.textContent = 'Local';
+            }
+          }
+        });
+      };
+
+      tryClaimSlot(0);
+    }
+
+    window.addEventListener('beforeunload', () => {
+      teardownMultiplayer();
+    });
+
+    // =========================================================================
+    // 5. PHYSICS & CONTROLLED GORILLA TAG 2D ARM-SWING MECHANICS
+    // =========================================================================
+    function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      const projX = x1 + t * dx;
+      const projY = y1 + t * dy;
+      return {
+        dist: Math.hypot(px - projX, py - projY),
+        closestX: projX,
+        closestY: projY,
+        t
+      };
+    }
+
+    // Check if the player's hand touches any solid surface, rope, slide, or trampoline
+    function evaluateHandSurfaceCollision(hx, hy) {
+      // 1. Check Trampoline
+      const tr = SPECIALS.trampoline;
+      if (hx >= tr.x - 8 && hx <= tr.x + tr.w + 8 && hy >= tr.y - 10 && hy <= tr.y + tr.h + 10) {
+        return { hit: true, nx: 0, ny: -1, material: 'trampoline' };
+      }
+
+      // 2. Check Slide Ramp
+      const sl = SPECIALS.slide;
+      const slideCheck = pointToSegmentDist(hx, hy, sl.x1, sl.y1, sl.x2, sl.y2);
+      if (slideCheck.dist <= sl.thickness) {
+        // Normal pointing up-right off the slide
+        const sdx = sl.x2 - sl.x1;
+        const sdy = sl.y2 - sl.y1;
+        const slen = Math.hypot(sdx, sdy);
+        return { hit: true, nx: sdy / slen, ny: -sdx / slen, material: 'slide' };
+      }
+      // Check if the player's hand touches any solid surface or zip-rope
+      // 1. Check Zip-Ropes
+      for (const rope of SPECIALS.ropes) {
+        const midX = (rope.x1 + rope.x2) * 0.5;
+        const midY = (rope.y1 + rope.y2) * 0.5 + rope.sag;
+        const c1 = pointToSegmentDist(hx, hy, rope.x1, rope.y1, midX, midY);
+        const c2 = pointToSegmentDist(hx, hy, midX, midY, rope.x2, rope.y2);
+        const best = c1.dist < c2.dist ? c1 : c2;
+        if (best.dist <= 16) {
+          return { hit: true, nx: 0, ny: -1, material: 'wood', isRope: true };
+        }
+      }
+
+      // 2. Check Platforms, Snow Floor, Tree Trunks, Branches & Dirt Walls
+      for (const p of PLATFORMS) {
+        if (p.type === 'bark' || p.type === 'branch') continue; // Decorative trees are non-collidable
+        const closestX = Math.max(p.x, Math.min(hx, p.x + p.w));
+        const closestY = Math.max(p.y, Math.min(hy, p.y + p.h));
+        const dx = hx - closestX;
+        const dy = hy - closestY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= 11) {
+          let nx = 0;
+          let ny = -1;
+          if (dist > 0.001) {
+            nx = dx / dist;
+            ny = dy / dist;
+          } else {
+            // Inside platform bounds: find nearest edge normal
+            const leftPen = Math.abs(hx - p.x);
+            const rightPen = Math.abs(p.x + p.w - hx);
+            const topPen = Math.abs(hy - p.y);
+            const botPen = Math.abs(p.y + p.h - hy);
+            const minPen = Math.min(leftPen, rightPen, topPen, botPen);
+            if (minPen === topPen) { nx = 0; ny = -1; }
+            else if (minPen === botPen) { nx = 0; ny = 1; }
+            else if (minPen === leftPen) { nx = -1; ny = 0; }
+            else { nx = 1; ny = 0; }
+          }
+          return { hit: true, nx, ny, material: p.type };
+        }
+      }
+
+      return { hit: false };
+    }
+
+    // Sweep the hand from its previous position to its desired position.
+    // This prevents fast arm movement from tunnelling through solid platforms.
+    // Decorative/non-collidable geometry remains ignored by evaluateHandSurfaceCollision.
+    function sweepHandSurfaceCollision(fromX, fromY, toX, toY) {
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const distance = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.ceil(distance / 2.5));
+      let safeX = fromX;
+      let safeY = fromY;
+      let contactSurface = null;
+      let contactX = fromX;
+      let contactY = fromY;
+
+      // Sweep to the first impact. If the hand hits a wall, slide the remaining
+      // movement along that wall instead of freezing at the impact point.
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const testX = fromX + dx * t;
+        const testY = fromY + dy * t;
+        const surface = evaluateHandSurfaceCollision(testX, testY);
+
+        if (!surface.hit) {
+          safeX = testX;
+          safeY = testY;
+          continue;
+        }
+
+        const into = dx * surface.nx + dy * surface.ny;
+
+        // Already touching a surface: allow the hand to pull away or move along it.
+        if (into >= -0.01) {
+          safeX = testX;
+          safeY = testY;
+          continue;
+        }
+
+        contactSurface = surface;
+        contactX = safeX;
+        contactY = safeY;
+
+        // Project the unconsumed movement onto the contact tangent.
+        const remainingX = toX - contactX;
+        const remainingY = toY - contactY;
+        const intoRemaining = remainingX * surface.nx + remainingY * surface.ny;
+        const slideX = remainingX - Math.min(0, intoRemaining) * surface.nx;
+        const slideY = remainingY - Math.min(0, intoRemaining) * surface.ny;
+
+        // Sweep the tangent movement too, so corners and nearby platforms remain solid.
+        const slideDistance = Math.hypot(slideX, slideY);
+        const slideSteps = Math.max(1, Math.ceil(slideDistance / 2.5));
+        for (let j = 1; j <= slideSteps; j++) {
+          const st = j / slideSteps;
+          const sx = contactX + slideX * st;
+          const sy = contactY + slideY * st;
+          const slideSurface = evaluateHandSurfaceCollision(sx, sy);
+          if (slideSurface.hit) {
+            const slideInto = slideX * slideSurface.nx + slideY * slideSurface.ny;
+            if (slideInto < -0.01) break;
+          }
+          safeX = sx;
+          safeY = sy;
+        }
+
+        return {
+          hit: true,
+          x: safeX,
+          y: safeY,
+          surface: contactSurface,
+          contactX,
+          contactY
+        };
+      }
+
+      // Preserve contact while the hand rests against a surface, but never pin it
+      // in place when its requested movement is tangent to or away from the surface.
+      return {
+        hit: Boolean(contactSurface),
+        x: safeX,
+        y: safeY,
+        surface: contactSurface || { hit: false }
+      };
+    }
+
+    function spawnImpactParticles(x, y, color, count = 7) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 45 + Math.random() * 140;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          life: 0.25 + Math.random() * 0.2,
+          maxLife: 0.45,
+          size: 2.5 + Math.random() * 2.5,
+          color
+        });
+      }
+    }
+
+    function updatePlayerPhysics(dt) {
+      // Convert screen pointer coordinates into world coordinates
+      state.mouse.worldX = state.mouse.screenX - canvas.width / 2 + state.camera.x;
+      state.mouse.worldY = state.mouse.screenY - canvas.height / 2 + state.camera.y;
+
+      // Check proximity to Stump/Lobby Computer Terminal
+      const distToComp = Math.hypot(
+        player.x - WORLD.computerZone.x,
+        player.y - WORLD.computerZone.y
+      );
+      state.nearComputer = distToComp <= WORLD.computerZone.radius;
+
+      // Check proximity to Beach / Shop Doorways
+      state.nearDoorway = null;
+      for (const [dKey, door] of Object.entries(WORLD.doorways)) {
+        if (
+          player.x >= door.x - 12 &&
+          player.x <= door.x + door.w + 12 &&
+          player.y >= door.y - 10 &&
+          player.y <= door.y + door.h + 25
+        ) {
+          state.nearDoorway = { key: dKey, ...door };
+          break;
+        }
+      }
+
+      // Pause game mouse-pushing when Computer UI or Side Drawer is open
+      if (state.computerOpen || state.drawerOpen) {
+        state.mouse.isDown = false;
+        state.mouse.justPressed = false;
+      }
+
+      // Shoulder pivot is slightly above player center
+      const shoulderX = player.x;
+      const shoulderY = player.y - 6;
+
+      const dxMouse = state.mouse.worldX - shoulderX;
+      const dyMouse = state.mouse.worldY - shoulderY;
+      const distMouse = Math.hypot(dxMouse, dyMouse);
+
+      if (!state.computerOpen && !state.drawerOpen) {
+        player.armAngle = Math.atan2(dyMouse, dxMouse);
+        if (Math.abs(dxMouse) > 8) {
+          player.facing = dxMouse >= 0 ? 1 : -1;
+        }
+      }
+
+      // Desired reach fraction
+      const desiredReach = Math.min(1.0, Math.max(0.32, distMouse / player.armMaxLen));
+      player.armExtend += (desiredReach - player.armExtend) * Math.min(1, dt * 22);
+
+      // Calculate the hand's intended position before collision resolution.
+      // Keep this movement: it is what determines the direction and strength of a push.
+      player.prevHandX = Number.isFinite(player.handX) && player.handX !== 0
+        ? player.handX
+        : shoulderX + Math.cos(player.armAngle) * player.armMaxLen;
+      player.prevHandY = Number.isFinite(player.handY) && player.handY !== 0
+        ? player.handY
+        : shoulderY + Math.sin(player.armAngle) * player.armMaxLen;
+
+      const reachLen = player.armMaxLen * player.armExtend;
+      const intendedHandX = shoulderX + Math.cos(player.armAngle) * reachLen;
+      const intendedHandY = shoulderY + Math.sin(player.armAngle) * reachLen;
+
+      // Measure movement relative to the body BEFORE clamping the hand to a surface.
+      // Using the clamped position here made the impact velocity almost zero,
+      // which is why floor contact often never produced a proper launch.
+      const safeDt = Math.max(0.008, dt);
+      const relHandVx = ((intendedHandX - player.prevHandX) - player.vx * dt) / safeDt;
+      const relHandVy = ((intendedHandY - player.prevHandY) - player.vy * dt) / safeDt;
+      const handSwingSpeed = Math.hypot(relHandVx, relHandVy);
+
+      if (player.pushCooldown > 0) player.pushCooldown -= dt;
+
+      const handSweep = sweepHandSurfaceCollision(
+        player.prevHandX, player.prevHandY, intendedHandX, intendedHandY
+      );
+      const surface = handSweep.surface;
+
+      player.handX = handSweep.x;
+      player.handY = handSweep.y;
+      player.handContact = Boolean(handSweep.hit);
+
+      if (handSweep.hit) {
+        // Render the arm at the actual contact point, but retain the intended
+        // movement vector above for the launch calculation.
+        const clampedDx = player.handX - shoulderX;
+        const clampedDy = player.handY - shoulderY;
+        player.armAngle = Math.atan2(clampedDy, clampedDx);
+        player.armExtend = Math.min(
+          1,
+          Math.max(0.32, Math.hypot(clampedDx, clampedDy) / player.armMaxLen)
+        );
+      }
+
+      // Push away from the surface in the opposite direction to the hand's
+      // movement. A floor push always has an upward component, while horizontal
+      // movement of the mouse controls the left/right launch direction.
+      if (
+        !state.computerOpen &&
+        !state.drawerOpen &&
+        handSweep.hit &&
+        player.pushCooldown <= 0 &&
+        handSwingSpeed > 18
+      ) {
+        const approachSpeed = -(
+          relHandVx * surface.nx +
+          relHandVy * surface.ny
+        );
+
+        if (approachSpeed > 10) {
+          let launchX = -relHandVx;
+          let launchY = -relHandVy;
+
+          // Blend in the surface normal so the player is always pushed clear
+          // of the surface instead of being launched back into it.
+          launchX += surface.nx * handSwingSpeed * 0.45;
+          launchY += surface.ny * handSwingSpeed * 0.45;
+
+          const isFloor = surface.ny < -0.55;
+          if (isFloor) {
+            // Guarantee a clean hop while preserving the mouse-directed
+            // horizontal component.
+            launchY = Math.min(launchY, Math.max(handSwingSpeed * 0.55, 150));
+          }
+
+          const launchLength = Math.hypot(launchX, launchY) || 1;
+          launchX /= launchLength;
+          launchY /= launchLength;
+
+          const power = Math.min(1.5, Math.max(0.72, approachSpeed / 210));
+          const isWall = Math.abs(surface.nx) > 0.65;
+          const impulse = WORLD.pushStrength * power * (isFloor ? 1.0 : isWall ? 1.08 : 0.9);
+
+          // Preserve some existing momentum so consecutive arm swings feel fluid.
+          player.vx = player.vx * 0.72 + launchX * impulse;
+          player.vy = player.vy * 0.72 + launchY * impulse;
+
+          sfx.playSurfaceSlap(surface.material, 0.85);
+          spawnImpactParticles(
+            player.handX,
+            player.handY,
+            surface.material === 'snow' ? '#ffffff' : '#a16207',
+            7
+          );
+          player.pushCooldown = 0.15;
+          player.squashX = 0.94;
+          player.squashY = 1.07;
+        }
+      }
+
+      state.mouse.justPressed = false;
+
+      // Water Physics (Beach Cove Ocean)
+      const inPoolX = player.x > WORLD.waterLeftX && player.x < WORLD.waterRightX;
+      const nowInWater = inPoolX && player.y + player.radius > WORLD.waterLevelY;
+      if (nowInWater && !player.inWater) {
+        sfx.playSplash();
+        spawnImpactParticles(player.x, WORLD.waterLevelY, '#7dd3fc', 14);
+      }
+      player.inWater = nowInWater;
+
+      if (player.inWater) {
+        player.vy += (WORLD.gravity * 0.25 - 640) * dt;
+        player.vx *= 0.94;
+        player.vy *= 0.91;
+      } else {
+        player.vy += WORLD.gravity * dt;
+        player.vx *= Math.pow(WORLD.airDrag, dt * 60);
+      }
+
+      // Clamp max velocity
+      const curSpd = Math.hypot(player.vx, player.vy);
+      if (curSpd > WORLD.maxSpeed) {
+        player.vx = (player.vx / curSpd) * WORLD.maxSpeed;
+        player.vy = (player.vy / curSpd) * WORLD.maxSpeed;
+      }
+
+      // Integrate position
+      player.x += player.vx * dt;
+      player.y += player.vy * dt;
+
+      // Resolve Body Collisions with solid platforms and floors
+      resolveBodyCollisions(player);
+
+      // Recover squash & stretch smoothly
+      player.squashX += (1 - player.squashX) * Math.min(1, dt * 18);
+      player.squashY += (1 - player.squashY) * Math.min(1, dt * 18);
+
+      // Keep inside world outer boundaries (zero bounce)
+      if (player.x < -1910) { player.x = -1910; player.vx = 0; }
+      if (player.x > 2880) { player.x = 2880; player.vx = 0; }
+      if (player.y < -730) { player.y = -730; player.vy = Math.max(0, player.vy); }
+      if (player.y > 650) {
+        teleportTo('lobby');
+      }
+
+      // Update Zone Indicator Pill
+      updateZoneLabel();
+    }
+
+    function resolveBodyCollisions(ent) {
+      const r = ent.radius;
+      if (ent === player) {
+        ent.isGrounded = false;
+      }
+
+      // Solid Platforms & Walls (Zero-bounce restitution = 0.0 + smooth snow/ice ground sliding)
+      for (const p of PLATFORMS) {
+        if (p.type === 'bark' || p.type === 'branch') continue; // Decorative trees are non-collidable
+        const closestX = Math.max(p.x, Math.min(ent.x, p.x + p.w));
+        const closestY = Math.max(p.y, Math.min(ent.y, p.y + p.h));
+        const dx = ent.x - closestX;
+        const dy = ent.y - closestY;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < r * r) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            const overlap = r - dist;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            ent.x += nx * overlap;
+            ent.y += ny * overlap;
+
+            const vn = ent.vx * nx + ent.vy * ny;
+            if (vn < 0) {
+              // Strictly zero outward rebound (restitution = 0.0)
+              const bounce = ny < -0.55 ? WORLD.restitution : 0.08;
+              ent.vx -= (1 + bounce) * vn * nx;
+              ent.vy -= (1 + bounce) * vn * ny;
+
+              if (ny < -0.55) {
+                // Grounded on top of snow/dirt/block: preserve horizontal momentum for smooth ground sliding!
+                const retention = p.type === 'snow' ? WORLD.snowSlideRetention : WORLD.groundSlideRetention;
+                ent.vx *= retention;
+                if (Math.abs(ent.vx) < 4) ent.vx = 0;
+                // A small rebound makes landings feel springy instead of glued to the floor.
+                if (ent.vy > 0) ent.vy = -Math.min(ent.vy * WORLD.restitution, 250);
+                else ent.vy = 0;
+                if (ent === player) {
+                  ent.isGrounded = true;
+                  ent.groundType = p.type;
+                }
+              } else if (Math.abs(nx) > 0.7) {
+                // Touching a vertical wall/trunk: high surface grip for climbing
+                ent.vy *= (1 - WORLD.surfaceGrip * 0.55);
+              }
+            } else if (ny < -0.55 && ent === player) {
+              ent.isGrounded = true;
+              ent.groundType = p.type;
+            }
+          } else {
+            ent.y = p.y - r;
+            if (ent.vy > 0) ent.vy = -Math.min(ent.vy * WORLD.restitution, 250);
+            else ent.vy = 0;
+            if (ent === player) {
+              ent.isGrounded = true;
+              ent.groundType = p.type;
+            }
+          }
+        }
+      }
+    }
+
+    function updateZoneLabel() {
+      const zEl = document.getElementById('zoneIndicator');
+      if (player.x >= 1050) zEl.textContent = '🎄 Christmas Tree Lobby (Spawn)';
+      else if (player.x <= -1180) zEl.textContent = '🏖️ Sunny Beach';
+      else if (player.y < -100) zEl.textContent = '🌿 High Canyon Canopy';
+      else zEl.textContent = '🎄 Forest';
+    }
+
+    // =========================================================================
+    // 6. CUSTOM PLAYER CHARACTER RENDERER (Matching Reference Image image_662bfd.jpg)
+    // =========================================================================
+    function getCharacterPalette(ent) {
+      const hex = /^#[0-9a-fA-F]{6}$/.test(ent.color || '') ? ent.color : '#d6d8dc';
+      return buildFurPaletteFromHex(hex, ent.colorName || 'Monkey Fur');
+    }
+
+    // Helper to draw textured furry strokes inside a clipped shape (matching the reference 3D/2D fur look)
+    function drawFurTexture(ctx, x, y, w, h, palette, seed = 1) {
+      ctx.save();
+      ctx.strokeStyle = palette.shade;
+      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = 0.42;
+      const stepY = 6;
+      const stepX = 7;
+      for (let py = y - h * 0.42; py <= y + h * 0.42; py += stepY) {
+        for (let px = x - w * 0.38; px <= x + w * 0.38; px += stepX) {
+          const jitter = Math.sin(px * 0.3 + py * 0.5 + seed) * 2.5;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + jitter, py + 4.5);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawMonkeyCharacter(ctx, ent, isLocal = false) {
+      const palette = getCharacterPalette(ent);
+      const x = isLocal ? ent.x : (ent.renderX ?? ent.x);
+      const y = isLocal ? ent.y : (ent.renderY ?? ent.y);
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Soft ground drop shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 26, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Apply squash & stretch
+      ctx.scale(ent.squashX || 1, ent.squashY || 1);
+
+      // 1. LEGLESS CAPSULE FURRY TORSO (Matching image_662bfd.jpg)
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-16, -12, 32, 36, [14, 14, 16, 16]);
+      ctx.fillStyle = palette.base;
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = palette.shade;
+      ctx.stroke();
+      ctx.clip();
+      // Subtle 3D shading gradient
+      const torsoGrad = ctx.createLinearGradient(-16, 0, 16, 0);
+      torsoGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+      torsoGrad.addColorStop(0.5, 'rgba(255,255,255,0)');
+      torsoGrad.addColorStop(1, 'rgba(0,0,0,0.22)');
+      ctx.fillStyle = torsoGrad;
+      ctx.fillRect(-18, -14, 36, 40);
+      drawFurTexture(ctx, 0, 6, 32, 36, palette, 2);
+      ctx.restore();
+
+      // 2. ROUND FURRY HEAD + DISTINCT PEACH/TAN MONKEY FACE MASK (Matching image_662bfd.jpg)
+      const headY = -27;
+      const headR = 17.5;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, headY, headR, 0, Math.PI * 2);
+      ctx.fillStyle = palette.base;
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = palette.shade;
+      ctx.stroke();
+      ctx.clip();
+      drawFurTexture(ctx, 0, headY, headR * 2, headR * 2, palette, 5);
+      ctx.restore();
+
+      // Optional Free Shop Cosmetics (Santa Hat, Top Hat, Sun Visor)
+      if (ent.hat && ent.hat !== 'none') {
+        ctx.save();
+        ctx.translate(0, headY - headR + 2);
+        if (ent.hat === 'santa') {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(-14, 2);
+          ctx.quadraticCurveTo(0, -24, 16, -6);
+          ctx.lineTo(12, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(-15, -2, 30, 6, 3);
+          ctx.arc(17, -6, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (ent.hat === 'tophat') {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(-10, -18, 20, 18);
+          ctx.fillRect(-16, -2, 32, 4);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(-10, -6, 20, 3);
+        } else if (ent.hat === 'sunglasses') {
+          ctx.translate((ent.facing || 1) * 2.2, 12);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-9, -2, 8, 5);
+          ctx.fillRect(1, -2, 8, 5);
+          ctx.fillRect(-2, -1, 4, 2);
+        }
+        ctx.restore();
+      }
+
+      // Face orientation shift slightly toward arm/facing direction
+      const faceShiftX = (ent.facing || 1) * 2.2;
+
+      // Peach/Tan Realistic-Style Monkey Face Mask (Square-rounded inner face like the reference image)
+      ctx.save();
+      ctx.translate(faceShiftX, headY + 0.5);
+      ctx.beginPath();
+      ctx.roundRect(-11.5, -11, 23, 22, [9, 9, 11, 11]);
+      const faceGrad = ctx.createLinearGradient(0, -11, 0, 11);
+      faceGrad.addColorStop(0, '#f3cfb3');
+      faceGrad.addColorStop(0.55, '#e5b38c');
+      faceGrad.addColorStop(1, '#cf966c');
+      ctx.fillStyle = faceGrad;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#b97f56';
+      ctx.stroke();
+
+      // Brow ridge shadow
+      ctx.fillStyle = 'rgba(138, 84, 48, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, -5.5, 9, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dark Expressive Eyes (matching reference monkey's serious/expressive gaze)
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.ellipse(-4.3, -4.2, 2.3, 2.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(4.3, -4.2, 2.3, 2.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny eye catchlights
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-4.9, -4.8, 0.75, 0, Math.PI * 2);
+      ctx.arc(3.7, -4.8, 0.75, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Monkey Nose & Nostrils
+      ctx.fillStyle = '#b97a54';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.3, 3.2, 2.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4a2c18';
+      ctx.beginPath();
+      ctx.arc(-1.3, 0.6, 0.85, 0, Math.PI * 2);
+      ctx.arc(1.3, 0.6, 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wide Monkey Mouth Line (matching reference expression)
+      ctx.strokeStyle = '#6b3e23';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-5.5, 5.2);
+      ctx.quadraticCurveTo(0, 4.4, 5.5, 5.2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. ARTICULATED TWO-SEGMENT FURRY ARM + HAND/FINGERS (Matching image_662bfd.jpg)
+      const shoulderX = 0;
+      const shoulderY = -6;
+      const armAngle = ent.armAngle || 0;
+      const armLen = (ent.armMaxLen || 84) * (ent.armExtend || 1);
+
+      // Slight elbow bend when arm is compressed
+      const bendDir = Math.cos(armAngle) >= 0 ? 1 : -1;
+      const compressFactor = Math.max(0, 1 - (ent.armExtend || 1));
+      const elbowAngle = armAngle - bendDir * compressFactor * 0.65;
+      const seg1Len = armLen * 0.48;
+      const elbowX = shoulderX + Math.cos(elbowAngle) * seg1Len;
+      const elbowY = shoulderY + Math.sin(elbowAngle) * seg1Len;
+
+      const hasResolvedHand = Number.isFinite(ent.handX) && Number.isFinite(ent.handY);
+      const handEndX = hasResolvedHand ? ent.handX - ent.x : shoulderX + Math.cos(armAngle) * armLen;
+      const handEndY = hasResolvedHand ? ent.handY - ent.y : shoulderY + Math.sin(armAngle) * armLen;
+
+      // Upper Arm Segment
+      drawLimbSegment(ctx, shoulderX, shoulderY, elbowX, elbowY, 13, palette);
+      // Forearm Segment
+      drawLimbSegment(ctx, elbowX, elbowY, handEndX, handEndY, 11.5, palette);
+
+      // Extended Monkey Hand / Fingers (matching the tapered hand paddle in image_662bfd.jpg)
+      const handAngle = Math.atan2(handEndY - elbowY, handEndX - elbowX);
+      ctx.save();
+      ctx.translate(handEndX, handEndY);
+      ctx.rotate(handAngle);
+      ctx.fillStyle = palette.base;
+      ctx.strokeStyle = palette.shade;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-2, -4.5, 16, 9, 4.5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+
+      ctx.restore(); // End character transform
+
+      // 4. FLOATING DARK PILL NAMETAG ABOVE HEAD (High contrast against sky & trees)
+      drawNameTag(ctx, x, y - 56, ent.name || 'Monkey', palette.base);
+    }
+
+    function drawLimbSegment(ctx, x1, y1, x2, y2, thickness, palette) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const len = Math.hypot(x2 - x1, y2 - y1);
+
+      ctx.save();
+      ctx.translate(x1, y1);
+      ctx.rotate(angle);
+
+      ctx.beginPath();
+      ctx.roundRect(-thickness * 0.35, -thickness * 0.5, len + thickness * 0.7, thickness, thickness * 0.5);
+      ctx.fillStyle = palette.base;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = palette.shade;
+      ctx.stroke();
+
+      // Fur grain lines along arm
+      ctx.strokeStyle = palette.highlight;
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(4, -2);
+      ctx.lineTo(len - 4, -2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawNameTag(ctx, x, y, text, furColorHex = '#d6d8dc') {
+      ctx.save();
+      ctx.font = '700 13px "Fredoka", sans-serif';
+      const textWidth = ctx.measureText(text).width;
+      const boxW = Math.max(58, textWidth + 28);
+      const boxH = 23;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 1.8;
+
+      ctx.beginPath();
+      ctx.roundRect(x - boxW / 2, y - boxH, boxW, boxH, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      // Fur color swatch dot inside nametag pill
+      const dotX = x - boxW / 2 + 11;
+      const dotY = y - boxH / 2;
+      ctx.fillStyle = furColorHex;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + 5, y - boxH / 2 + 0.5);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. ENVIRONMENT & WORLD RENDERER (Matching image_663ea2.jpg Canyon & Lobby)
+    // =========================================================================
+    function drawChristmasLightStrand(ctx, x1, y1, x2, y2, count = 18, phase = 0) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const colors = ['#ef4444', '#22c55e', '#facc15', '#38bdf8', '#c084fc', '#fb923c'];
+      const sag = Math.min(34, Math.max(10, Math.abs(dx) * 0.025));
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + sag, x2, y2);
+      ctx.stroke();
+
+      for (let i = 0; i < count; i++) {
+        const t = count <= 1 ? 0.5 : i / (count - 1);
+        const x = x1 + dx * t;
+        const y = y1 + dy * t + 4 * sag * t * (1 - t);
+        const pulse = 0.78 + Math.sin(performance.now() * 0.003 + phase + i * 0.8) * 0.22;
+        const color = colors[i % colors.length];
+
+        // Small socket and hanging wire
+        ctx.strokeStyle = '#292524';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 1);
+        ctx.lineTo(x, y + 5);
+        ctx.stroke();
+
+        // Glow
+        ctx.globalAlpha = 0.22 * pulse;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.arc(x, y + 9, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bright bulb
+        ctx.globalAlpha = pulse;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 9, 3.8, 5.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
+
+    function drawWorldChristmasLights(ctx) {
+      const phase = performance.now() * 0.001;
+
+      // High canopy strands across the main canyon and forest approach.
+      drawChristmasLightStrand(ctx, -1120, -650, -420, -650, 15, phase);
+      drawChristmasLightStrand(ctx, -360, -690, 360, -690, 16, phase + 1);
+      drawChristmasLightStrand(ctx, 420, -650, 1030, -650, 14, phase + 2);
+
+      // Lobby and winter shop rooflines.
+      drawChristmasLightStrand(ctx, 1060, 92, 1640, 92, 14, phase + 0.5);
+      drawChristmasLightStrand(ctx, 1730, 72, 2890, 72, 24, phase + 1.5);
+      drawChristmasLightStrand(ctx, 1740, 338, 2890, 338, 22, phase + 2.5);
+
+      // Beach cove entrance posts and the shoreline-side trim.
+      drawChristmasLightStrand(ctx, -1080, -220, -1080, 320, 12, phase + 3);
+      drawChristmasLightStrand(ctx, 1010, -220, 1010, 320, 12, phase + 4);
+
+      // A short festive strand on the floating beach platform.
+      drawChristmasLightStrand(ctx, -150, 190, 150, 190, 8, phase + 5);
+    }
+
+    function renderWorld(ctx, w, h) {
+      // Soft Blue-White Cloudy Skybox (matching image_663ea2.jpg)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (state.rainEnabled) {
+        skyGrad.addColorStop(0, '#64748b');
+        skyGrad.addColorStop(0.6, '#94a3b8');
+        skyGrad.addColorStop(1, '#cbd5e1');
+      } else {
+        skyGrad.addColorStop(0, '#6b8cce');
+        skyGrad.addColorStop(0.55, '#a8c0e8');
+        skyGrad.addColorStop(1, '#dce6f5');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft painterly clouds in the upper canyon sky opening
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      for (let ci = 0; ci < 6; ci++) {
+        const cx = ((ci * 310 - state.camera.x * 0.08) % (w + 400) + (w + 400)) % (w + 400) - 200;
+        const cy = h * 0.14 + (ci % 3) * 34;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 115, 28, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 55, cy - 10, 75, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Begin World Camera Transform
+      ctx.save();
+      ctx.translate(w / 2 - state.camera.x, h / 2 - state.camera.y);
+
+      // 1. MASSIVE BACK BROWN TEXTURED DIRT CANYON WALL (matching image_663ea2.jpg)
+      drawCanyonBackWall(ctx);
+
+      // Background silhouette bare trees for depth inside the dirt bowl
+      for (const dec of BG_DECOR) {
+        ctx.fillStyle = 'rgba(62, 41, 24, 0.42)';
+        ctx.fillRect(dec.x - dec.w / 2, dec.y - dec.h, dec.w, dec.h);
+        ctx.strokeStyle = 'rgba(62, 41, 24, 0.42)';
+        ctx.lineWidth = 4;
+        for (let by = dec.y - 90; by > dec.y - dec.h + 40; by -= 85) {
+          ctx.beginPath();
+          ctx.moveTo(dec.x, by);
+          ctx.lineTo(dec.x - 42, by - 18);
+          ctx.moveTo(dec.x, by - 25);
+          ctx.lineTo(dec.x + 42, by - 42);
+          ctx.stroke();
+        }
+      }
+
+      // 2. "BEACH" & "SHOP" TUNNEL DOORWAYS WITH GLOWING SIGNS (matching image_663ea2.jpg)
+      drawCanyonDoorways(ctx);
+      // Separate festive cosmetics shop interior
+      ctx.save();
+      ctx.fillStyle = '#123b2b'; ctx.fillRect(2100, 115, 800, 225);
+      ctx.fillStyle = '#7f1d1d'; ctx.fillRect(2100, 115, 800, 18);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 34px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('WINTER COSMETICS', 2500, 175);
+      ctx.font = 'bold 22px "Fredoka", sans-serif'; ctx.fillStyle = '#86efac'; ctx.fillText('TOP HATS  •  SANTA HATS  •  HOLIDAY CHEER', 2500, 215);
+      // Cozy stone fireplace with a warm animated-looking flame glow.
+      ctx.save();
+      ctx.shadowColor = '#fb923c'; ctx.shadowBlur = 24;
+      ctx.fillStyle = '#6b4b35'; ctx.fillRect(2115, 205, 145, 125);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#3f2a20'; ctx.fillRect(2130, 220, 115, 110);
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(2142, 232, 91, 83);
+      ctx.fillStyle = '#78350f'; ctx.fillRect(2122, 315, 132, 15);
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(2187, 309); ctx.quadraticCurveTo(2150, 275, 2180, 250); ctx.quadraticCurveTo(2180, 274, 2194, 279); ctx.quadraticCurveTo(2205, 255, 2215, 245); ctx.quadraticCurveTo(2237, 290, 2205, 309); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.moveTo(2192, 309); ctx.quadraticCurveTo(2177, 283, 2197, 270); ctx.quadraticCurveTo(2198, 288, 2208, 292); ctx.quadraticCurveTo(2213, 278, 2218, 272); ctx.quadraticCurveTo(2227, 301, 2207, 309); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('WARM UP', 2187, 198);
+      ctx.restore();
+      // Two clear cosmetic displays instead of four identical gift-box placeholders.
+      // Each hat sits on its own festive plinth and has a readable label.
+      const drawHatDisplay = (cx, kind, label) => {
+        ctx.save();
+        ctx.translate(cx, 0);
+        // Display plinth
+        ctx.fillStyle = '#7c2d12';
+        ctx.fillRect(-58, 310, 116, 18);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-58, 306, 116, 5);
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 17px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, 295);
+        if (kind === 'tophat') {
+          // Black top hat with brim and band
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(-43, 270, 86, 10);
+          ctx.fillRect(-31, 225, 62, 47);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-31, 255, 62, 8);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(-31, 255, 62, 3);
+        } else {
+          // Red Santa cap, white trim and pom-pom
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(-42, 265);
+          ctx.quadraticCurveTo(-27, 210, 22, 220);
+          ctx.quadraticCurveTo(43, 226, 39, 255);
+          ctx.lineTo(26, 265);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillRect(-45, 260, 91, 12);
+          ctx.beginPath();
+          ctx.arc(25, 220, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+      drawHatDisplay(2350, 'tophat', 'TOP HAT');
+      drawHatDisplay(2650, 'santa', 'SANTA HAT');
+      ctx.restore();
+
+      // 3. LOWER-RIGHT CHRISTMAS TREE LOBBY / SPAWN INTERIOR & CRT COMPUTER ALCOVE
+      drawChristmasLobbyInterior(ctx);
+
+      // 4. ZIP-ROPES
+      for (const rope of SPECIALS.ropes) {
+        const midX = (rope.x1 + rope.x2) * 0.5;
+        const midY = (rope.y1 + rope.y2) * 0.5 + rope.sag;
+        ctx.strokeStyle = rope.color;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rope.x1, rope.y1);
+        ctx.quadraticCurveTo(midX, midY, rope.x2, rope.y2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(rope.x1, rope.y1, 4.5, 0, Math.PI * 2);
+        ctx.arc(rope.x2, rope.y2, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. PLATFORMS, SNOWY FLOOR, DIRT WALLS, BARE TREE TRUNKS & BRANCHES
+      for (const p of PLATFORMS) {
+        drawPlatform(ctx, p);
+      }
+
+      // 6. BEACH COVE WATER AND BEACH DECOR
+      drawBeachWater(ctx);
+      drawBeachUmbrella(ctx);
+
+      // Festive lights decorate the canyon, lobby, winter shop and beach.
+      drawWorldChristmasLights(ctx);
+
+      // 7. REMOTE MULTIPLAYER MONKEYS
+      for (const remote of Object.values(state.remotePlayers)) {
+        remote.renderX += (remote.x - remote.renderX) * 0.28;
+        remote.renderY += (remote.y - remote.renderY) * 0.28;
+        drawMonkeyCharacter(ctx, remote, false);
+      }
+
+      // 8. LOCAL PLAYER MONKEY
+      drawMonkeyCharacter(ctx, player, true);
+
+      // Festive floating lights across the Forest canopy
+      for (let lx=-900; lx<900; lx+=180) { const pulse=0.55+Math.sin(performance.now()*0.003+lx)*0.35; ctx.globalAlpha=pulse; ctx.fillStyle=(Math.floor(lx/180)%2===0)?'#ef4444':'#22c55e'; ctx.beginPath(); ctx.arc(lx, -520+Math.sin(lx)*18, 5, 0, Math.PI*2); ctx.fill(); } ctx.globalAlpha=1;
+
+      // 9. PARTICLES (Snow Slide Spray & Surface Slaps)
+      for (const pt of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 10. SNOWFALL WEATHER STREAKS
+      if (state.rainEnabled) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (const r of state.raindrops) {
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawCanyonBackWall(ctx) {
+      ctx.save();
+      // Main enclosed brown dirt canyon backdrop (-1150 to +1050, Y -760 to +340)
+      const wallGrad = ctx.createLinearGradient(0, -760, 0, 340);
+      wallGrad.addColorStop(0, '#5a3d24');
+      wallGrad.addColorStop(0.25, '#6e4c2e');
+      wallGrad.addColorStop(1, '#7c5636');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(-1150, -760, 2200, 1100);
+
+      // Horizontal earthen strata & mottled dirt texture blocks
+      ctx.fillStyle = 'rgba(46, 29, 15, 0.22)';
+      for (let y = -720; y < 320; y += 64) {
+        ctx.fillRect(-1150, y, 2200, 24);
+      }
+      ctx.fillStyle = 'rgba(148, 107, 68, 0.16)';
+      for (let x = -1120; x < 1020; x += 110) {
+        for (let y = -700; y < 300; y += 95) {
+          ctx.fillRect(x + ((y * 13) % 35), y, 52, 34);
+        }
+      }
+
+      // Upper overhanging canyon rim shadow band
+      ctx.fillStyle = 'rgba(34, 21, 10, 0.36)';
+      ctx.fillRect(-1150, -760, 2200, 56);
+      ctx.restore();
+    }
+
+    function drawCanyonDoorways(ctx) {
+      // --- 1. "Beach" DARK TUNNEL DOORWAY WITH GLOWING YELLOW SIGN ---
+      const bp = WORLD.doorways.beachPortal;
+      ctx.save();
+      // Dark stone/dirt tunnel recess
+      ctx.fillStyle = '#23160c';
+      ctx.fillRect(bp.x, bp.y, bp.w, bp.h);
+      ctx.strokeStyle = '#3f2817';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(bp.x, bp.y, bp.w, bp.h);
+
+      // Glowing Yellow "Beach" Sign above doorway (matching image_663ea2.jpg)
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 20px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Beach', bp.x + bp.w / 2, bp.y - 12);
+      ctx.shadowBlur = 0;
+
+      if (state.nearDoorway && state.nearDoorway.key === 'beachPortal') {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(bp.x - 24, bp.y - 54, bp.w + 48, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 11px "Fredoka", sans-serif';
+        ctx.fillText('🏖️ [E] ENTER BEACH', bp.x + bp.w / 2, bp.y - 38);
+      }
+      ctx.restore();
+
+      // --- 2. "Shop" WOODEN DOORWAY WITH GLOWING GREEN SIGN ---
+      const sb = WORLD.doorways.shopBooth;
+      ctx.save();
+      // Recessed wooden shop interior
+      ctx.fillStyle = '#4a2c16';
+      ctx.fillRect(sb.x, sb.y, sb.w, sb.h);
+      // Horizontal wooden planks inside shop doorway (matching image_663ea2.jpg)
+      ctx.strokeStyle = '#2e1a0c';
+      ctx.lineWidth = 2.5;
+      for (let py = sb.y + 18; py < sb.y + sb.h; py += 20) {
+        ctx.beginPath();
+        ctx.moveTo(sb.x, py);
+        ctx.lineTo(sb.x + sb.w, py);
+        ctx.stroke();
+      }
+      // Green counter bar inside shop doorway
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(sb.x + 12, sb.y + sb.h - 46, 36, 10);
+
+      // Glowing Green "Shop" Sign above doorway (matching image_663ea2.jpg)
+      ctx.shadowColor = '#4ade80';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '700 20px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Shop', sb.x + sb.w / 2, sb.y - 12);
+      ctx.shadowBlur = 0;
+
+      if (state.nearDoorway && state.nearDoorway.key === 'shopBooth') {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(sb.x - 32, sb.y - 54, sb.w + 64, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.font = '700 11px "Fredoka", sans-serif';
+        ctx.fillText('🎄 [E] ENTER WINTER SHOP', sb.x + sb.w / 2, sb.y - 38);
+      }
+      ctx.restore();
+
+      // --- WINTER SHOP EXIT PORTAL ---
+      // Keep the Forest portal hidden while the player is already in Forest.
+      if (player.x > 1050 || player.x < -1180) {
+        const sr = WORLD.doorways.shopReturn;
+        ctx.save(); ctx.fillStyle = '#123b2b'; ctx.fillRect(sr.x, sr.y, sr.w, sr.h);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4; ctx.strokeRect(sr.x, sr.y, sr.w, sr.h);
+        ctx.fillStyle = '#fef08a'; ctx.font = '700 18px monospace'; ctx.textAlign = 'center'; ctx.fillText('FOREST', sr.x + sr.w/2, sr.y - 12);
+        if (state.nearDoorway && state.nearDoorway.key === 'shopReturn') { ctx.font = '700 11px sans-serif'; ctx.fillText('[E] RETURN', sr.x + sr.w/2, sr.y - 36); }
+        ctx.restore();
+      }
+
+      // --- 3. RETURN DOORWAY INSIDE BEACH COVE ---
+      const br = WORLD.doorways.beachReturn;
+      ctx.save();
+      ctx.fillStyle = '#23160c';
+      ctx.fillRect(br.x, br.y, br.w, br.h);
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 16px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('<- Canyon', br.x + br.w / 2, br.y - 12);
+      if (state.nearDoorway && state.nearDoorway.key === 'beachReturn') {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(br.x - 24, br.y - 52, br.w + 48, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 11px "Fredoka", sans-serif';
+        ctx.fillText('❄️ [E] RETURN CANYON', br.x + br.w / 2, br.y - 36);
+      }
+      ctx.restore();
+    }
+
+    function drawChristmasLobbyInterior(ctx) {
+      ctx.save();
+      // Enclosed Brown Dirt Lobby Cave Background (X 1050 to 1650, Y 135 to 340)
+      const lobbyGrad = ctx.createLinearGradient(1050, 135, 1650, 340);
+      lobbyGrad.addColorStop(0, '#5a3c22');
+      lobbyGrad.addColorStop(1, '#472e19');
+      ctx.fillStyle = lobbyGrad;
+      ctx.fillRect(1050, 135, 600, 205);
+
+      // Subtle dirt wall planks / seams
+      ctx.strokeStyle = 'rgba(32, 19, 9, 0.35)';
+      ctx.lineWidth = 2;
+      for (let lx = 1110; lx < 1640; lx += 75) {
+        ctx.beginPath();
+        ctx.moveTo(lx, 138);
+        ctx.lineTo(lx, 340);
+        ctx.stroke();
+      }
+
+      // --- DECORATED CHRISTMAS TREE ON THE LEFT OF THE LOBBY (matching image_663ea2.jpg) ---
+      const treeX = 1235;
+      const baseY = 340;
+
+      // Red festive tree skirt / rug under the tree
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.ellipse(treeX, baseY - 2, 46, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tree Trunk
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(treeX - 8, baseY - 24, 16, 24);
+
+      // Layered Green Pine Tiers
+      const tiers = [
+        { yBot: baseY - 20, yTop: baseY - 68, halfW: 44, col: '#166534' },
+        { yBot: baseY - 52, yTop: baseY - 102, halfW: 35, col: '#15803d' },
+        { yBot: baseY - 84, yTop: baseY - 134, halfW: 25, col: '#16a34a' },
+        { yBot: baseY - 114, yTop: baseY - 158, halfW: 16, col: '#22c55e' }
+      ];
+      for (const t of tiers) {
+        ctx.fillStyle = t.col;
+        ctx.beginPath();
+        ctx.moveTo(treeX - t.halfW, t.yBot);
+        ctx.lineTo(treeX, t.yTop);
+        ctx.lineTo(treeX + t.halfW, t.yBot);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#052e16';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // Colorful Ornaments on the Christmas Tree
+      const ornaments = [
+        { ox: -18, oy: -34, c: '#ef4444' },
+        { ox: 16, oy: -38, c: '#facc15' },
+        { ox: -4, oy: -52, c: '#38bdf8' },
+        { ox: -14, oy: -72, c: '#facc15' },
+        { ox: 12, oy: -76, c: '#ef4444' },
+        { ox: 0, oy: -98, c: '#f472b6' },
+        { ox: -7, oy: -118, c: '#facc15' }
+      ];
+      for (const orn of ornaments) {
+        ctx.fillStyle = orn.c;
+        ctx.beginPath();
+        ctx.arc(treeX + orn.ox, baseY + orn.oy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glowing Yellow Star on top of the Christmas Tree
+      ctx.save();
+      ctx.translate(treeX, baseY - 164);
+      ctx.shadowColor = '#fde047';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? 9 : 4;
+        const ang = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // --- RECESSED DARK WALL ALCOVE / WINDOW WITH MONKEY-OS CRT COMPUTER ---
+      // Matches the dark recessed rectangular opening behind the two white blocks in image_663ea2.jpg
+      ctx.fillStyle = '#1c120a';
+      ctx.beginPath();
+      ctx.roundRect(1404, 172, 114, 96, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#3b2514';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (state.nearComputer) {
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+        ctx.beginPath();
+        ctx.arc(1455, 225, 86, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // CRT Monitor inside the Recessed Alcove
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(1446, 254, 20, 12);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(1418, 192, 76, 64, 7);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = state.nearComputer ? '#34d399' : '#64748b';
+      ctx.stroke();
+
+      // Glowing Green CRT Screen
+      ctx.fillStyle = '#042f24';
+      ctx.fillRect(1424, 198, 64, 52);
+      ctx.fillStyle = '#34d399';
+      ctx.font = '700 8px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('MONKEY-OS', 1428, 209);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fillText(`RM:${state.lobbyId}`, 1428, 220);
+      ctx.fillText(`${player.name.slice(0, 8)}`, 1428, 231);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('[E] EDIT', 1428, 243);
+
+      // Floating Prompt Bubble above Computer when nearby
+      if (state.nearComputer && !state.computerOpen) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(1372, 138, 168, 26, 9);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = '700 11px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🖥️ [E] / CLICK COMPUTER', 1456, 155);
+        ctx.restore();
+      }
+
+      // Welcome / Spawn Sign in Lobby
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(1080, 162, 108, 34, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = '700 12px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('<- SNOW CANYON', 1134, 183);
+
+      ctx.restore();
+    }
+
+    function drawPlatform(ctx, p) {
+      ctx.save();
+      if (p.type === 'snow') {
+        // Smooth white/light-grey snowy floor (matching image_663ea2.jpg)
+        const snowGrad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+        snowGrad.addColorStop(0, '#f1f5f9');
+        snowGrad.addColorStop(0.14, '#cbd5e1');
+        snowGrad.addColorStop(0.24, '#6b4c32');
+        snowGrad.addColorStop(1, '#4a321f');
+        ctx.fillStyle = snowGrad;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+
+        // Crisp icy snow sheen line on top
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(p.x, p.y, p.w, 6);
+      } else if (p.type === 'dirt') {
+        ctx.fillStyle = '#68472b';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeStyle = '#3f2816';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      } else if (p.type === 'stone_block') {
+        // Light-grey/white rectangular lobby blocks (matching image_663ea2.jpg)
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(p.x, p.y, p.w, 8);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      } else if (p.type === 'bark') {
+        ctx.fillStyle = '#5c3d24';
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#2e1d10';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (p.type === 'branch') {
+        ctx.fillStyle = '#4a301b';
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#26170b';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      } else if (p.type === 'wood') {
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.w, p.h, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (p.type === 'sand') {
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(p.x, p.y, p.w, 10);
+      }
+      ctx.restore();
+    }
+
+    function drawBeachUmbrella(ctx) {
+      // Umbrella planted on the dry sand beside the waterline.
+      const x = -1370;
+      const groundY = 338;
+      const canopyY = 174;
+
+      ctx.save();
+
+      // Soft shadow on the sand.
+      ctx.fillStyle = 'rgba(120, 75, 24, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(x + 7, groundY - 2, 44, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pole and small ground anchor.
+      ctx.strokeStyle = '#7c4a24';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + 3, groundY - 3);
+      ctx.lineTo(x + 3, canopyY + 12);
+      ctx.stroke();
+      ctx.strokeStyle = '#c08a50';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 1, groundY - 3);
+      ctx.lineTo(x + 1, canopyY + 12);
+      ctx.stroke();
+
+      // Red-and-cream scalloped canopy.
+      ctx.fillStyle = '#dc4545';
+      ctx.beginPath();
+      ctx.moveTo(x - 66, canopyY + 8);
+      ctx.quadraticCurveTo(x - 52, canopyY - 46, x + 3, canopyY - 49);
+      ctx.quadraticCurveTo(x + 57, canopyY - 45, x + 70, canopyY + 8);
+      ctx.quadraticCurveTo(x + 53, canopyY + 27, x + 35, canopyY + 10);
+      ctx.quadraticCurveTo(x + 18, canopyY + 29, x + 2, canopyY + 10);
+      ctx.quadraticCurveTo(x - 17, canopyY + 29, x - 34, canopyY + 10);
+      ctx.quadraticCurveTo(x - 52, canopyY + 27, x - 66, canopyY + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Alternating cream panels.
+      ctx.fillStyle = '#fff3d6';
+      ctx.beginPath();
+      ctx.moveTo(x - 35, canopyY - 35);
+      ctx.quadraticCurveTo(x - 18, canopyY - 48, x + 3, canopyY - 49);
+      ctx.lineTo(x - 12, canopyY + 12);
+      ctx.quadraticCurveTo(x - 25, canopyY + 24, x - 34, canopyY + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x + 30, canopyY - 36);
+      ctx.quadraticCurveTo(x + 55, canopyY - 24, x + 70, canopyY + 8);
+      ctx.quadraticCurveTo(x + 53, canopyY + 27, x + 35, canopyY + 10);
+      ctx.lineTo(x + 17, canopyY - 45);
+      ctx.closePath();
+      ctx.fill();
+
+      // Canopy trim and top cap.
+      ctx.strokeStyle = '#8f2929';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 66, canopyY + 8);
+      ctx.quadraticCurveTo(x + 2, canopyY + 34, x + 70, canopyY + 8);
+      ctx.stroke();
+      ctx.fillStyle = '#8f5a2b';
+      ctx.beginPath();
+      ctx.arc(x + 3, canopyY - 48, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBeachWater(ctx) {
+      const x = WORLD.waterLeftX;
+      const y = WORLD.waterLevelY;
+      const w = WORLD.waterRightX - WORLD.waterLeftX;
+      const h = 520 - y;
+
+      ctx.save();
+      const waterGrad = ctx.createLinearGradient(0, y, 0, y + h);
+      waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.78)');
+      waterGrad.addColorStop(1, 'rgba(3, 105, 161, 0.92)');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(x, y, w, h);
+
+      const t = performance.now() * 0.004;
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let wx = x; wx <= x + w; wx += 18) {
+        const wy = y + Math.sin(wx * 0.05 + t) * 3;
+        if (wx === x) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. UI CONTROLS, CANVAS RESIZE & MAIN ANIMATION LOOP
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Pointer & Touch Input Handlers
+    function updatePointerPosition(clientX, clientY) {
+      state.mouse.screenX = clientX;
+      state.mouse.screenY = clientY;
+    }
+
+    // Track the pointer at window level as well as on the canvas. This prevents
+    // the arm target from freezing if the pointer briefly leaves the canvas.
+    window.addEventListener('pointermove', (e) => {
+      updatePointerPosition(e.clientX, e.clientY);
+    }, { passive: true });
+
+    canvas.addEventListener('mousemove', (e) => {
+      updatePointerPosition(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      sfx.init();
+      updatePointerPosition(e.clientX, e.clientY);
+
+      if (state.computerOpen || state.drawerOpen) return;
+
+      // Check if clicking directly on the in-world Lobby CRT Computer inside the alcove
+      const clickWorldX = e.clientX - canvas.width / 2 + state.camera.x;
+      const clickWorldY = e.clientY - canvas.height / 2 + state.camera.y;
+      if (clickWorldX >= 1404 && clickWorldX <= 1518 && clickWorldY >= 172 && clickWorldY <= 268) {
+        openComputerModal('color');
+        return;
+      }
+
+      sfx.init(); sfx.startMusic();
+      state.mouse.isDown = true;
+      state.mouse.justPressed = true;
+    });
+
+    window.addEventListener('mouseup', () => {
+      state.mouse.isDown = false;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        sfx.init();
+        const t = e.touches[0];
+        updatePointerPosition(t.clientX, t.clientY);
+
+        if (state.computerOpen || state.drawerOpen) return;
+
+        const tapWorldX = t.clientX - canvas.width / 2 + state.camera.x;
+        const tapWorldY = t.clientY - canvas.height / 2 + state.camera.y;
+        if (tapWorldX >= 1404 && tapWorldX <= 1518 && tapWorldY >= 172 && tapWorldY <= 268) {
+          openComputerModal('color');
+          return;
+        }
+
+        sfx.init(); sfx.startMusic();
+      state.mouse.isDown = true;
+        state.mouse.justPressed = true;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        const t = e.touches[0];
+        updatePointerPosition(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => {
+      state.mouse.isDown = false;
+    });
+
+    // Side Drawer & HUD Event Listeners
+    const sideDrawer = document.getElementById('sideDrawer');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+    function toggleDrawer(forceState) {
+      state.drawerOpen = typeof forceState === 'boolean' ? forceState : !state.drawerOpen;
+      if (state.drawerOpen) {
+        sideDrawer.classList.remove('-translate-x-full');
+      } else {
+        sideDrawer.classList.add('-translate-x-full');
+      }
+    }
+
+    pauseBtn.addEventListener('click', () => toggleDrawer());
+    closeDrawerBtn.addEventListener('click', () => toggleDrawer(false));
+
+    // =========================================================================
+    // STUMP COMPUTER UI CONTROLLER (ROOM, NAME, COLOR + LIVE MONKEY PREVIEW)
+    // =========================================================================
+    const computerModal = document.getElementById('computerModal');
+    const openComputerBtn = document.getElementById('openComputerBtn');
+    const closeComputerBtn = document.getElementById('closeComputerBtn');
+    const drawerOpenComputerBtn = document.getElementById('drawerOpenComputerBtn');
+
+    function setComputerTab(tabName) {
+      state.activeComputerTab = tabName;
+      document.querySelectorAll('.comp-tab-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-comp-tab') === tabName;
+        btn.className = isActive
+          ? 'comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-400 bg-emerald-500/25 text-emerald-200 transition'
+          : 'comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-700/70 bg-emerald-950/60 text-emerald-400 hover:border-emerald-400 transition';
+      });
+      document.getElementById('compTabRoom').classList.toggle('hidden', tabName !== 'room');
+      document.getElementById('compTabName').classList.toggle('hidden', tabName !== 'name');
+      document.getElementById('compTabColor').classList.toggle('hidden', tabName !== 'color');
+      sfx.playKeyBeep(720);
+    }
+
+    function openComputerModal(initialTab = null) {
+      toggleDrawer(false);
+      state.computerOpen = true;
+      state.mouse.isDown = false;
+      state.mouse.justPressed = false;
+      computerModal.classList.remove('hidden');
+      computerModal.classList.add('flex');
+      syncComputerDisplays();
+      if (initialTab) setComputerTab(initialTab);
+      sfx.playKeyBeep(580);
+    }
+
+    function closeComputerModal() {
+      state.computerOpen = false;
+      computerModal.classList.add('hidden');
+      computerModal.classList.remove('flex');
+      sfx.playKeyBeep(420);
+    }
+
+    openComputerBtn.addEventListener('click', () => openComputerModal());
+    closeComputerBtn.addEventListener('click', () => closeComputerModal());
+    drawerOpenComputerBtn.addEventListener('click', () => openComputerModal('color'));
+
+    computerModal.addEventListener('click', (e) => {
+      if (e.target === computerModal) closeComputerModal();
+    });
+
+    document.querySelectorAll('.comp-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setComputerTab(btn.getAttribute('data-comp-tab'));
+      });
+    });
+
+    function savePlayerPrefsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.name, player.name);
+        localStorage.setItem(STORAGE_KEYS.colorHex, player.color);
+        localStorage.setItem(STORAGE_KEYS.colorName, player.colorName);
+        localStorage.setItem(STORAGE_KEYS.hat, player.hat || 'none');
+      } catch (e) {}
+    }
+
+    function applyPlayerName(rawName) {
+      const cleaned = String(rawName || '').trim().slice(0, 14);
+      if (!cleaned) return;
+      player.name = cleaned;
+      savePlayerPrefsToStorage();
+      syncComputerDisplays();
+      triggerToast(`🏷️ Name updated: ${player.name}`);
+    }
+
+    function applyPlayerColor(hex, labelName = 'Custom Fur', syncSliders = true) {
+      const normalized = /^#[0-9a-fA-F]{6}$/.test(hex || '') ? hex.toLowerCase() : '#d6d8dc';
+      player.color = normalized;
+      player.colorName = labelName;
+      savePlayerPrefsToStorage();
+
+      if (syncSliders) {
+        const { r, g, b } = hexToRgb(normalized);
+        const r9 = Math.round((r / 255) * 9);
+        const g9 = Math.round((g / 255) * 9);
+        const b9 = Math.round((b / 255) * 9);
+        document.getElementById('compSliderR').value = r9;
+        document.getElementById('compSliderG').value = g9;
+        document.getElementById('compSliderB').value = b9;
+        document.getElementById('rgbRVal').textContent = r9;
+        document.getElementById('rgbGVal').textContent = g9;
+        document.getElementById('rgbBVal').textContent = b9;
+      }
+
+      syncComputerDisplays();
+    }
+
+    function syncComputerDisplays() {
+      document.getElementById('compCurrentRoomDisplay').textContent = state.lobbyId;
+      document.getElementById('compRoomInput').value = state.lobbyId;
+      document.getElementById('compCurrentNameDisplay').textContent = player.name;
+      document.getElementById('compNameInput').value = player.name;
+      document.getElementById('playerNameInput').value = player.name;
+      document.getElementById('compHexPicker').value = player.color;
+      document.getElementById('compColorHexLabel').textContent = `${player.color.toUpperCase()} • ${player.colorName}`;
+      document.getElementById('furColorLabel').textContent = player.colorName;
+      renderConnectedPlayersList();
+    }
+
+    function renderConnectedPlayersList() {
+      const listEl = document.getElementById('compConnectedList');
+      const countEl = document.getElementById('compPlayerListCount');
+      if (!listEl || !countEl) return;
+
+      const entries = [
+        { name: `${player.name} (YOU)`, color: player.color, slot: mySlotIndex >= 0 ? mySlotIndex + 1 : 1 }
+      ];
+      Object.values(state.remotePlayers).forEach((rp) => {
+        entries.push({
+          name: rp.name || 'Monkey',
+          color: /^#[0-9a-fA-F]{6}$/.test(rp.color || '') ? rp.color : '#d6d8dc',
+          slot: typeof rp.slot === 'number' ? rp.slot + 1 : '?'
+        });
+      });
+
+      countEl.textContent = `${entries.length} / ${MAX_ROOM_SLOTS}`;
+      listEl.innerHTML = entries.map((item) => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/50 border border-emerald-600/40 text-xs">
+          <div class="flex items-center gap-2 truncate">
+            <span class="inline-block w-3 h-3 rounded-full border border-white shrink-0" style="background:${item.color};"></span>
+            <span class="font-bold text-emerald-100 truncate">${item.name.replace(/</g, '&lt;')}</span>
+          </div>
+          <span class="text-[10px] text-emerald-400 ml-2 shrink-0">SLOT ${item.slot}</span>
+        </div>
+      `).join('');
+    }
+
+    // Build 12 Preset Color Swatches in both Computer UI & Quick Drawer
+    function initColorSwatches() {
+      const compGrid = document.getElementById('compPresetGrid');
+      const drawerGrid = document.getElementById('drawerPresetGrid');
+
+      PRESET_FUR_COLORS.forEach((preset) => {
+        const makeBtn = (heightClass) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `${heightClass} rounded-lg border-2 border-slate-600 hover:border-white shadow transition active:scale-95`;
+          b.style.backgroundColor = preset.hex;
+          b.title = preset.name;
+          b.addEventListener('click', () => {
+            sfx.playKeyBeep(680);
+            applyPlayerColor(preset.hex, preset.name, true);
+            triggerToast(`🎨 Fur: ${preset.name}`);
+          });
+          return b;
+        };
+        compGrid.appendChild(makeBtn('h-8'));
+        drawerGrid.appendChild(makeBtn('h-7'));
+      });
+    }
+    initColorSwatches();
+
+    // Gorilla Tag 0-9 RGB Sliders
+    ['compSliderR', 'compSliderG', 'compSliderB'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        const r9 = Number(document.getElementById('compSliderR').value);
+        const g9 = Number(document.getElementById('compSliderG').value);
+        const b9 = Number(document.getElementById('compSliderB').value);
+        document.getElementById('rgbRVal').textContent = r9;
+        document.getElementById('rgbGVal').textContent = g9;
+        document.getElementById('rgbBVal').textContent = b9;
+        const hex = rgbToHex((r9 / 9) * 255, (g9 / 9) * 255, (b9 / 9) * 255);
+        sfx.playKeyBeep(520 + (r9 + g9 + b9) * 14);
+        applyPlayerColor(hex, `RGB (${r9},${g9},${b9})`, false);
+      });
+    });
+
+    document.getElementById('compHexPicker').addEventListener('input', (e) => {
+      applyPlayerColor(e.target.value, 'Custom Hex Tint', true);
+    });
+
+    document.getElementById('compResetWhiteBtn').addEventListener('click', () => {
+      sfx.playKeyBeep(760);
+      applyPlayerColor('#d6d8dc', 'Classic White/Grey', true);
+      triggerToast('🎨 Fur reset to Classic White/Grey');
+    });
+
+    // Retro On-Screen Keyboard in Computer NAME Tab
+    function initRetroKeyboard() {
+      const kbContainer = document.getElementById('retroKeyboard');
+      const rows = [
+        ['1','2','3','4','5','6','7','8','9','0'],
+        ['Q','W','E','R','T','Y','U','I','O','P'],
+        ['A','S','D','F','G','H','J','K','L','_'],
+        ['Z','X','C','V','B','N','M','DEL','CLR']
+      ];
+      const nameInput = document.getElementById('compNameInput');
+
+      rows.forEach((row) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex justify-center gap-1';
+        row.forEach((key) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isWide = key === 'DEL' || key === 'CLR';
+          btn.className = `${isWide ? 'px-2.5 bg-amber-600/80 text-white' : 'w-7 sm:w-8 bg-emerald-900/90 text-emerald-200'} h-8 rounded-lg border border-emerald-500/60 hover:bg-emerald-500 hover:text-slate-950 font-bold text-xs transition active:scale-95`;
+          btn.textContent = key;
+          btn.addEventListener('click', () => {
+            sfx.playKeyBeep(620);
+            if (key === 'DEL') {
+              nameInput.value = nameInput.value.slice(0, -1);
+            } else if (key === 'CLR') {
+              nameInput.value = '';
+            } else if (nameInput.value.length < 14) {
+              nameInput.value += key;
+            }
+          });
+          rowDiv.appendChild(btn);
+        });
+        kbContainer.appendChild(rowDiv);
+      });
+    }
+    initRetroKeyboard();
+
+    // Computer ROOM & NAME Buttons
+    document.getElementById('compJoinRoomBtn').addEventListener('click', () => {
+      sfx.playKeyBeep(740);
+      const code = sanitizeRoomCode(document.getElementById('compRoomInput').value);
+      connectToMultiplayerRoom(code);
+      syncComputerDisplays();
+      triggerToast(`📡 Joined Room: ${code}`);
+    });
+
+    document.getElementById('compRandomRoomBtn').addEventListener('click', () => {
+      sfx.playKeyBeep(800);
+      const pools = ['EARTH', 'FOREST', 'MONKE', 'STUMP', 'CANYON', 'TREES'];
+      const pick = pools[Math.floor(Math.random() * pools.length)];
+      connectToMultiplayerRoom(pick);
+      syncComputerDisplays();
+      triggerToast(`🎲 Joined Public Room: ${pick}`);
+    });
+
+    document.getElementById('compCopyRoomBtn').addEventListener('click', () => {
+      sfx.playKeyBeep(700);
+      document.getElementById('copyRoomBtn').click();
+    });
+
+    document.getElementById('compDisconnectBtn').addEventListener('click', () => {
+      sfx.playKeyBeep(380);
+      teardownMultiplayer();
+      mpSyncStatusEl.textContent = 'Disconnected (Offline)';
+      mpSyncStatusEl.className = 'text-rose-700 font-bold';
+      myUidShortEl.textContent = 'Offline';
+      syncComputerDisplays();
+      triggerToast('🔌 Disconnected from Multiplayer');
+    });
+
+    document.getElementById('compApplyNameBtn').addEventListener('click', () => {
+      sfx.playKeyBeep(780);
+      applyPlayerName(document.getElementById('compNameInput').value);
+    });
+
+    document.getElementById('compNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sfx.playKeyBeep(780);
+        applyPlayerName(e.target.value);
+      }
+    });
+
+    document.getElementById('compRoomInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('compJoinRoomBtn').click();
+      }
+    });
+
+    // Live Animated Preview Renderer inside Computer COLOR Tab
+    const previewCanvas = document.getElementById('monkeyPreviewCanvas');
+    const previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
+
+    function renderComputerMonkeyPreview(nowMs) {
+      if (!state.computerOpen || state.activeComputerTab !== 'color' || !previewCtx) return;
+      const pw = previewCanvas.width;
+      const ph = previewCanvas.height;
+      previewCtx.clearRect(0, 0, pw, ph);
+
+      // Subtle CRT grid background
+      previewCtx.strokeStyle = 'rgba(52, 211, 153, 0.12)';
+      previewCtx.lineWidth = 1;
+      for (let gx = 0; gx <= pw; gx += 18) {
+        previewCtx.beginPath();
+        previewCtx.moveTo(gx, 0);
+        previewCtx.lineTo(gx, ph);
+        previewCtx.stroke();
+      }
+      for (let gy = 0; gy <= ph; gy += 18) {
+        previewCtx.beginPath();
+        previewCtx.moveTo(0, gy);
+        previewCtx.lineTo(pw, gy);
+        previewCtx.stroke();
+      }
+
+      const waveAngle = Math.sin(nowMs * 0.004) * 0.45 - 0.25;
+      const previewEnt = {
+        x: pw * 0.44,
+        y: ph * 0.66,
+        name: player.name,
+        color: player.color,
+        colorName: player.colorName,
+        hat: player.hat,
+        facing: 1,
+        armAngle: waveAngle,
+        armExtend: 0.92,
+        armMaxLen: 64,
+        handContact: false,
+        squashX: 1,
+        squashY: 1
+      };
+      drawMonkeyCharacter(previewCtx, previewEnt, true);
+    }
+
+    const loadingScreen = document.getElementById('loadingScreen');
+    const shopPanel = document.getElementById('shopPanel');
+    let shopTransitionTimer = null;
+    function enterWinterShop() {
+      loadingScreen.classList.remove('hidden'); loadingScreen.classList.add('flex');
+      sfx.init(); sfx.playKeyBeep(520);
+      if (shopTransitionTimer) clearTimeout(shopTransitionTimer);
+      shopTransitionTimer = setTimeout(() => {
+        teleportTo('shop');
+        loadingScreen.classList.add('hidden'); loadingScreen.classList.remove('flex');
+        shopPanel.classList.remove('hidden'); shopPanel.classList.add('flex');
+        triggerToast('🎄 Welcome to the Winter Cosmetics Shop!');
+      }, 850);
+    }
+    function leaveWinterShop() {
+      shopPanel.classList.add('hidden'); shopPanel.classList.remove('flex');
+      teleportTo('lobby'); triggerToast('Back to the Christmas Forest!');
+    }
+    document.getElementById('closeShopBtn').addEventListener('click', leaveWinterShop);
+    shopPanel.querySelectorAll('[data-hat]').forEach(btn => btn.addEventListener('click', () => {
+      player.hat = btn.getAttribute('data-hat');
+      savePlayerPrefsToStorage();
+      sfx.init(); sfx.playKeyBeep(820);
+      triggerToast(player.hat === 'none' ? 'Hat removed and saved!' : (player.hat === 'santa' ? '🎅 Santa Hat equipped and saved!' : '🎩 Top Hat equipped and saved!'));
+    }));
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
+      if (e.key === 'Escape') {
+        if (state.computerOpen) {
+          closeComputerModal();
+          return;
+        }
+        toggleDrawer();
+        return;
+      }
+
+      if (isTyping) return;
+
+      if (e.key === 'r' || e.key === 'R') {
+        teleportTo('lobby');
+        triggerToast('🎄 Respawned in Christmas Lobby');
+        return;
+      }
+
+      if (e.key === 'e' || e.key === 'E') {
+        if (state.nearDoorway) {
+          if (state.nearDoorway.key === 'beachPortal' || state.nearDoorway.key === 'beachReturn') {
+            player.x = state.nearDoorway.destX;
+            player.y = state.nearDoorway.destY;
+            player.vx = 0;
+            player.vy = 0;
+            resetPlayerHandAtCurrentPosition();
+            sfx.playKeyBeep(660);
+            triggerToast(state.nearDoorway.key === 'beachPortal' ? '🏖️ Entered Sunny Beach!' : '❄️ Returned to Snowy Canyon!');
+            return;
+          } else if (state.nearDoorway.key === 'shopBooth') {
+            enterWinterShop(); return;
+          } else if (state.nearDoorway.key === 'shopReturn') {
+            leaveWinterShop(); return;
+          }
+        }
+        if (state.computerOpen) closeComputerModal();
+        else openComputerModal();
+        return;
+      }
+
+    });
+
+    window.addEventListener('pointerdown', () => { sfx.init(); sfx.startMusic(); }, { once: true });
+
+    // Player Name Input (Drawer)
+    const playerNameInput = document.getElementById('playerNameInput');
+    playerNameInput.value = player.name;
+    document.getElementById('saveNameBtn').addEventListener('click', () => {
+      applyPlayerName(playerNameInput.value);
+    });
+
+    // Lobby Switcher & Copy Room Code
+    const lobbyCodeInput = document.getElementById('lobbyCodeInput');
+    const hudLobbyCode = document.getElementById('hudLobbyCode');
+    document.getElementById('joinLobbyBtn').addEventListener('click', () => {
+      const code = sanitizeRoomCode(lobbyCodeInput.value);
+      connectToMultiplayerRoom(code);
+      syncComputerDisplays();
+      triggerToast(`Joined Online Lobby: ${code}`);
+    });
+
+    document.getElementById('copyRoomBtn').addEventListener('click', () => {
+      const shareText = `Join my Monkey Earth 2D lobby! Room Code: ${state.lobbyId}`;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        triggerToast(`📋 Copied Room Code: ${state.lobbyId}`);
+      } catch (e) {
+        triggerToast(`Room Code: ${state.lobbyId}`);
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    function updateLobbyHudCounts() {
+      const remoteCount = Object.keys(state.remotePlayers).length;
+      const totalPlayers = 1 + remoteCount;
+      document.getElementById('hudPlayerCount').textContent = String(totalPlayers);
+      const label = totalPlayers === 1 ? '1 PLAYER' : `${totalPlayers} PLAYERS`;
+      document.getElementById('hudNetText').textContent = `ONLINE • LOBBY: ${state.lobbyId} (${label})`;
+      const dot = document.getElementById('hudNetDot');
+      if (mySlotIndex >= 0 || remoteCount > 0) {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-lime-300';
+      } else {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+      }
+      if (state.computerOpen) {
+        renderConnectedPlayersList();
+      }
+    }
+
+    // Rain & Volume Controls
+    function setRainState(enabled) {
+      state.rainEnabled = enabled;
+      const quickRainBtn = document.getElementById('quickRainBtn');
+      const drawerRainBtn = document.getElementById('drawerRainBtn');
+      quickRainBtn.textContent = enabled ? '❄️ Snow: ON' : '❄️ Snow: ON';
+      drawerRainBtn.textContent = enabled ? 'ON' : 'OFF';
+      drawerRainBtn.className = enabled
+        ? 'px-3 py-1 rounded-xl font-bold text-xs bg-sky-600 text-white shadow'
+        : 'px-3 py-1 rounded-xl font-bold text-xs bg-slate-500 text-white shadow';
+    }
+
+    setRainState(true);
+    document.getElementById('quickRainBtn').addEventListener('click', () => { sfx.init(); setRainState(!state.rainEnabled); });
+    document.getElementById('drawerRainBtn').addEventListener('click', () => { sfx.init(); setRainState(!state.rainEnabled); });
+
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volumeLabel = document.getElementById('volumeLabel');
+    volumeSlider.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      sfx.volume = v / 100;
+      if (v > 0) sfx.startMusic(); else sfx.stopMusic();
+      volumeLabel.textContent = `${v}%`;
+    });
+
+    // Fast Travel & Quick Buttons
+    function resetPlayerHandAtCurrentPosition() {
+      const handLength = player.armMaxLen * (player.armExtend || 1);
+      const shoulderX = player.x;
+      const shoulderY = player.y - 6;
+      player.handX = shoulderX + Math.cos(player.armAngle || 0) * handLength;
+      player.handY = shoulderY + Math.sin(player.armAngle || 0) * handLength;
+      player.prevHandX = player.handX;
+      player.prevHandY = player.handY;
+      player.handContact = false;
+      player.pushCooldown = 0;
+    }
+
+    function teleportTo(locKey) {
+      const dest = WORLD.spawns[locKey] || WORLD.spawns.lobby;
+      player.x = dest.x;
+      player.y = dest.y;
+      player.vx = 0;
+      player.vy = 0;
+      resetPlayerHandAtCurrentPosition();
+    }
+
+    document.getElementById('respawnStumpBtn').addEventListener('click', () => teleportTo('lobby'));
+    document.querySelectorAll('.tp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        teleportTo(btn.getAttribute('data-tp'));
+        toggleDrawer(false);
+      });
+    });
+
+    document.getElementById('pushAssistBtn').addEventListener('click', () => {
+      sfx.init();
+      state.mouse.justPressed = true;
+      if (player.isGrounded) {
+        player.vx += player.facing * 320;
+        sfx.playSurfaceSlap('snow', 0.7);
+      }
+    });
+
+    // Main Update & Render Loop
+    let lastFrameTime = performance.now();
+
+    function gameLoop(now) {
+      const rawDt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+      const dt = Math.min(0.033, Math.max(0.001, rawDt));
+
+      updatePlayerPhysics(dt);
+
+      // Update Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 420 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+
+      // Update Raindrops around camera
+      if (state.rainEnabled) {
+        for (const r of state.raindrops) {
+          r.x -= 140 * dt;
+          r.y += r.speed * dt;
+          if (r.y > state.camera.y + canvas.height * 0.65) {
+            r.y = state.camera.y - canvas.height * 0.65 - Math.random() * 120;
+            r.x = state.camera.x + (Math.random() - 0.5) * (canvas.width + 500);
+          }
+        }
+      }
+
+      // Smooth Camera Follow with slight look-ahead velocity
+      const targetCamX = player.x + player.vx * 0.14;
+      const targetCamY = player.y - 35 + player.vy * 0.08;
+      state.camera.x += (targetCamX - state.camera.x) * Math.min(1, dt * 8.5);
+      state.camera.y += (targetCamY - state.camera.y) * Math.min(1, dt * 8.5);
+
+      // Render Scene
+      renderWorld(ctx, canvas.width, canvas.height);
+
+      // Render Live Monkey Preview if Computer COLOR tab is open
+      renderComputerMonkeyPreview(now);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Boot Sequence on Window Load
+    window.addEventListener('load', () => {
+      applyPlayerColor(player.color, player.colorName, true);
+      updateLobbyHudCounts();
+      connectToMultiplayerRoom(state.lobbyId);
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>
