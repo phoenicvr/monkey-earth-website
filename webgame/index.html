@@ -2831,21 +2831,75 @@
       } catch (e) {}
     }
 
+    // Strict client-side moderation. Normalize common evasion before checking words.
+    // Keep this list private to the filter; do not display blocked terms in the UI.
     const BLOCKED_CHAT_TERMS = [
-      'fuck','shit','bitch','bastard','asshole','dick','pussy','cunt','nigger','nigga','faggot','retard','kike','chink','spic','tranny','whore','slut','rape','kys','kill yourself','kill you','hurt you','shoot you','bomb threat','i will kill','go die'
+      // Profanity and sexual insults
+      'fuck','shit','bitch','bastard','asshole','arsehole','dick','dildo','pussy','cunt',
+      'cock','motherfucker','mf','bullshit','horseshit','jackass','dumbass','dipshit',
+      'twat','wanker','prick','whore','slut','skank','thot','hoe','porn','hentai',
+      // Racist, antisemitic, anti-Asian, anti-Latino and other hateful slurs
+      'nigger','nigga','niggers','niggas','niggah','niggaz','niggar','niggur','nigg3r',
+      'n1gger','n1gga','negro','coon','spook','porchmonkey','jigaboo','kike','kyke',
+      'heeb','chink','chingchong','gook','zipperhead','jap','wetback','beaner',
+      'spic','speg','raghead','towelhead','cameljockey','sandnigger','paki',
+      'cracker','honky','whitetrash','redskin','squaw','injun','gypsy',
+      // Anti-LGBTQ+, disability and identity-based abuse
+      'faggot','fag','fagot','f4ggot','f4g','dyke','tranny','shemale','ladyboy',
+      'retard','retarded','tard','mongoloid','spaz','cripple',
+      // Threats, self-harm encouragement and targeted abuse
+      'kys','killyourself','gokillyourself','unaliveyourself','godie','dienow',
+      'killyou','killthem','hurtyou','shootyou','stabyou','bombthreat',
+      'iwillkill','imgoingtokill','iamgoingtokill','threatenyou',
+      // Sexual exploitation / coercion language
+      'rape','rapist','molest','molester','pedo','pedophile','paedophile',
+      'childporn','sendnudes','nudes','dox','doxx'
     ];
+
     function normalizeModerationText(value) {
-      return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[0@]/g,'o').replace(/[1!|]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5$]/g,'s').replace(/[7]/g,'t').replace(/[^a-z]/g,'');
+      let text = String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+      // Common Cyrillic/Greek lookalikes that survive Unicode normalization.
+      const confusables = {
+        'а':'a','ɑ':'a','α':'a','е':'e','ё':'e','ε':'e','і':'i','ι':'i','ї':'i',
+        'ӏ':'l','ⅼ':'l','ο':'o','о':'o','օ':'o','ρ':'p','р':'p','с':'c','ϲ':'c',
+        'х':'x','χ':'x','у':'y','ν':'v','к':'k','м':'m','т':'t','в':'b','н':'h',
+        'ѕ':'s','ԁ':'d','ɡ':'g','զ':'q'
+      };
+      text = Array.from(text, ch => confusables[ch] || ch).join('');
+      text = text
+        .replace(/[0@]/g, 'o')
+        .replace(/[1!|]/g, 'i')
+        .replace(/[3]/g, 'e')
+        .replace(/[4]/g, 'a')
+        .replace(/[5$]/g, 's')
+        .replace(/[7+]/g, 't')
+        .replace(/[8]/g, 'b')
+        .replace(/[6]/g, 'g');
+      // Removing punctuation catches inserted dots, spaces, underscores and symbols.
+      return text.replace(/[^a-z]/g, '');
     }
+
     function passesStrictTextFilter(value, maxLength, isChat) {
       const raw = String(value || '').trim();
       if (!raw || raw.length > maxLength) return false;
-      if (/(https?:\/\/|www\.|\b\S+@\S+\.|discord\.gg|\.com\b)/i.test(raw)) return false;
+      // Block links, contact details, invites and attempts to move conversations off-platform.
+      if (/(https?:\/\/|www\.|\b\S+@\S+\.|discord\s*\.\s*gg|\.com\b|\.net\b|\.org\b|t\.me\b|\bjoin\b.{0,12}\b(server|discord|telegram)\b)/i.test(raw)) return false;
       if (/\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/.test(raw)) return false;
       if (!isChat && !/^[a-zA-Z0-9 _-]+$/.test(raw)) return false;
       if (isChat && !/^[a-zA-Z0-9 .,!?'-]+$/.test(raw)) return false;
+
       const normalized = normalizeModerationText(raw);
-      return !BLOCKED_CHAT_TERMS.some(term => normalized.includes(normalizeModerationText(term)));
+      if (!normalized) return false;
+      // Collapse repeated letters too, catching stretched spellings such as "fuuuuuck".
+      const compactVariants = new Set([normalized, normalized.replace(/(.)\1+/g, '$1')]);
+      for (const term of BLOCKED_CHAT_TERMS) {
+        const blocked = normalizeModerationText(term);
+        if (!blocked) continue;
+        for (const candidate of compactVariants) {
+          if (candidate.includes(blocked)) return false;
+        }
+      }
+      return true;
     }
 
     function applyPlayerName(rawName) {
