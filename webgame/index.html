@@ -1141,7 +1141,25 @@
         const candidateId = getSlotPeerId(roomCode, slotIdx);
         let peer;
         try {
-          peer = new window.Peer(candidateId, { debug: 0 });
+          peer = new window.Peer(candidateId, {
+            debug: 0,
+            // Use the same global PeerJS signaling service for every player,
+            // with both EU and US TURN relays so cross-region players can connect.
+            config: {
+              iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                {
+                  urls: [
+                    'turn:eu-0.turn.peerjs.com:3478',
+                    'turn:us-0.turn.peerjs.com:3478'
+                  ],
+                  username: 'peerjs',
+                  credential: 'peerjsp'
+                }
+              ],
+              iceCandidatePoolSize: 10
+            }
+          });
         } catch (err) {
           mpSyncStatusEl.textContent = 'Local Tab Sync Active';
           return;
