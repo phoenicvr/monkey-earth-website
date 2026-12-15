@@ -2408,7 +2408,7 @@
       ctx.fillStyle = '#fef3c7';
       ctx.font = '700 12px "Fredoka", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('<- SNOW CANYON', 1134, 183);
+      ctx.fillText('<- FOREST', 1134, 183);
 
       ctx.restore();
     }
@@ -3055,7 +3055,7 @@
             player.vy = 0;
             resetPlayerHandAtCurrentPosition();
             sfx.playKeyBeep(660);
-            triggerToast(state.nearDoorway.key === 'beachPortal' ? '🏖️ Entered Sunny Beach!' : '❄️ Returned to Snowy Canyon!');
+            triggerToast(state.nearDoorway.key === 'beachPortal' ? '🏖️ Entered Sunny Beach!' : '❄️ Returned to Forest!');
             return;
           } else if (state.nearDoorway.key === 'shopBooth') {
             enterWinterShop(); return;
