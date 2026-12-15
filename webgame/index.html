@@ -127,6 +127,16 @@
   </style>
 </head>
 <body>
+  <div id="gameAuthGate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 20%,#7f1d1d,#450a0a 55%,#180606);color:#fff;font-family:Inter,Arial,sans-serif;text-align:center;">
+  <div style="width:min(100%,520px);padding:32px 26px;border:2px solid #f87171;border-radius:24px;background:rgba(20,4,4,.94);box-shadow:0 25px 80px #0009;">
+    <div style="font-size:54px;margin-bottom:12px;">🐒</div>
+    <h1 id="gameAuthTitle" style="font-size:28px;font-weight:900;margin:0 0 12px;">Checking your account…</h1>
+    <p id="gameAuthMessage" style="color:#fecaca;line-height:1.6;margin:0 0 22px;">Verifying your Meta sign-in and PlayFab account.</p>
+    <a id="gameAuthLogin" href="/account?return=%2Fwebgame%2F" style="display:none;padding:13px 22px;border-radius:12px;background:#dc2626;color:white;font-weight:900;text-decoration:none;">LOGIN WITH META</a>
+    <a href="/account" style="display:inline-block;margin-left:10px;color:#fecaca;font-weight:700;text-decoration:underline;">Account page</a>
+  </div>
+</div>
+
   <!-- Game Canvas -->
   <canvas id="gameCanvas"></canvas>
 
@@ -442,6 +452,94 @@
 
   <!-- Main Game Script -->
   <script>
+    let gameAuthReady = false;
+    let applyingServerProfile = false;
+    let pendingProfileSave = {};
+    let profileSaveTimer = null;
+    let ownedGameItems = [];
+
+    function showGameAuthError(title, message, showLogin) {
+      const gate = document.getElementById('gameAuthGate');
+      if (!gate) return;
+      document.getElementById('gameAuthTitle').textContent = title;
+      document.getElementById('gameAuthMessage').textContent = message;
+      document.getElementById('gameAuthLogin').style.display = showLogin ? 'inline-block' : 'none';
+      gate.style.display = 'flex';
+    }
+
+    function hideGameAuthGate() {
+      const gate = document.getElementById('gameAuthGate');
+      if (gate) gate.style.display = 'none';
+    }
+
+    async function saveRemoteGameProfile(changes) {
+      if (!gameAuthReady || applyingServerProfile) return;
+      Object.assign(pendingProfileSave, changes);
+      clearTimeout(profileSaveTimer);
+      profileSaveTimer = setTimeout(async () => {
+        const payload = pendingProfileSave;
+        pendingProfileSave = {};
+        try {
+          const response = await fetch('/api/game/profile', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || 'Could not save your player data.');
+          triggerToast('☁️ Your account was synced!');
+        } catch (error) {
+          triggerToast('⚠️ Account sync failed: ' + (error.message || 'Try again.'));
+        }
+      }, 450);
+    }
+
+    async function initializeGameAccount() {
+      showGameAuthError('Checking your account…', 'Verifying your Meta sign-in and PlayFab account.', false);
+      try {
+        const response = await fetch('/api/game/profile', { credentials: 'same-origin', cache: 'no-store' });
+        const profile = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const banned = profile.code === 'PLAYER_BANNED' || /banned/i.test(profile.error || '');
+          showGameAuthError(
+            banned ? 'ACCOUNT BANNED' : (response.status === 401 ? 'META LOGIN REQUIRED' : 'ACCOUNT ACCESS DENIED'),
+            profile.error || (banned ? 'This PlayFab account is banned.' : 'Sign in with the Meta account linked to your game.'),
+            response.status === 401
+          );
+          return false;
+        }
+        if (!profile.linked || !profile.account) {
+          showGameAuthError('GAME ACCOUNT NOT LINKED', profile.message || 'Open MONKEY EARTH on your Quest once, then sign in again.', true);
+          return false;
+        }
+        ownedGameItems = Array.isArray(profile.items) ? profile.items : [];
+        const ownsSantaHat = ownedGameItems.some(item => String(item.id || '').toLowerCase() === 'santahat' && Number(item.count || 0) > 0);
+        const santaButton = document.querySelector('#shopPanel [data-hat="santa"]');
+        if (santaButton) santaButton.style.display = ownsSantaHat ? '' : 'none';
+        applyingServerProfile = true;
+        if (profile.account.name) {
+          player.name = String(profile.account.name).trim().slice(0, 14);
+          savePlayerPrefsToStorage();
+          syncComputerDisplays();
+        }
+        if (profile.colour && /^#[0-9a-f]{6}$/i.test(profile.colour.hex || '')) {
+          applyPlayerColor(profile.colour.hex, 'Account Colour', true);
+        }
+        if (!ownsSantaHat && player.hat === 'santa') {
+          player.hat = 'none';
+          savePlayerPrefsToStorage();
+        }
+        applyingServerProfile = false;
+        gameAuthReady = true;
+        hideGameAuthGate();
+        return true;
+      } catch (error) {
+        showGameAuthError('ACCOUNT VERIFICATION FAILED', error.message || 'The account service could not be reached. Refresh and try again.', true);
+        return false;
+      }
+    }
+
     // =========================================================================
     // 1. PROCEDURAL WEB AUDIO SOUND EFFECTS (Zero external sound assets)
     // =========================================================================
@@ -2932,6 +3030,7 @@
       player.name = cleaned;
       savePlayerPrefsToStorage();
       syncComputerDisplays();
+      saveRemoteGameProfile({ name: cleaned });
       triggerToast("🏷️ Name updated: " + player.name);
     }
 
@@ -2940,6 +3039,7 @@
       player.color = normalized;
       player.colorName = labelName;
       savePlayerPrefsToStorage();
+      saveRemoteGameProfile({ colour: normalized });
 
       if (syncSliders) {
         const { r, g, b } = hexToRgb(normalized);
@@ -3205,7 +3305,12 @@
     }
     document.getElementById('closeShopBtn').addEventListener('click', leaveWinterShop);
     shopPanel.querySelectorAll('[data-hat]').forEach(btn => btn.addEventListener('click', () => {
-      player.hat = btn.getAttribute('data-hat');
+      const selectedHat = btn.getAttribute('data-hat');
+      if (selectedHat === 'santa' && !ownedGameItems.some(item => String(item.id || '').toLowerCase() === 'santahat' && Number(item.count || 0) > 0)) {
+        triggerToast('🔒 You do not own SantaHat.');
+        return;
+      }
+      player.hat = selectedHat;
       savePlayerPrefsToStorage();
       sfx.init(); sfx.playKeyBeep(820);
       triggerToast(player.hat === 'none' ? 'Hat removed and saved!' : (player.hat === 'santa' ? '🎅 Santa Hat equipped and saved!' : '🎩 Top Hat equipped and saved!'));
@@ -3419,11 +3524,13 @@
     }
 
     // Boot Sequence on Window Load
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
+      requestAnimationFrame(gameLoop);
+      const authorized = await initializeGameAccount();
+      if (!authorized) return;
       applyPlayerColor(player.color, player.colorName, true);
       updateLobbyHudCounts();
       connectToMultiplayerRoom(state.lobbyId);
-      requestAnimationFrame(gameLoop);
     });
   </script>
 </body>
