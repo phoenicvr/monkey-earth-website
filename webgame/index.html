@@ -2735,6 +2735,7 @@
       document.getElementById('compTabRoom').classList.toggle('hidden', tabName !== 'room');
       document.getElementById('compTabName').classList.toggle('hidden', tabName !== 'name');
       document.getElementById('compTabColor').classList.toggle('hidden', tabName !== 'color');
+      document.getElementById('compTabChat').classList.toggle('hidden', tabName !== 'chat');
       sfx.playKeyBeep(720);
     }
 
@@ -2781,7 +2782,7 @@
     }
 
     const BLOCKED_CHAT_TERMS = [
-      'fuck','shit','bitch','bastard','asshole','dick','pussy','cunt','nigger','nigga','faggot','retard','kike','chink','spic','tranny','whore','slut','rape','kys','kill yourself'
+      'fuck','shit','bitch','bastard','asshole','dick','pussy','cunt','nigger','nigga','faggot','retard','kike','chink','spic','tranny','whore','slut','rape','kys','kill yourself','kill you','hurt you','shoot you','bomb threat','i will kill','go die'
     ];
     function normalizeModerationText(value) {
       return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[0@]/g,'o').replace(/[1!|]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5$]/g,'s').replace(/[7]/g,'t').replace(/[^a-z]/g,'');
