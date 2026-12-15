@@ -158,7 +158,7 @@
       <!-- CRT Screen Container -->
       <div class="bg-[#041f18] text-emerald-300 font-mono p-4 sm:p-5 relative overflow-y-auto max-h-[82vh]" style="box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.85);">
         <!-- Tab Bar -->
-        <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="grid grid-cols-4 gap-2 mb-4">
           <button data-comp-tab="room" class="comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-400 bg-emerald-500/25 text-emerald-200 transition">
             📡 ROOM
           </button>
@@ -168,6 +168,7 @@
           <button data-comp-tab="color" class="comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-700/70 bg-emerald-950/60 text-emerald-400 hover:border-emerald-400 transition">
             🎨 COLOR
           </button>
+          <button data-comp-tab="chat" class="comp-tab-btn py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-700/70 bg-emerald-950/60 text-emerald-400 hover:border-emerald-400 transition">💬 CHAT</button>
         </div>
 
         <!-- TAB 1: ROOM -->
@@ -274,6 +275,14 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+        <div id="compTabChat" class="comp-tab-panel hidden space-y-3">
+          <div class="p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-500/40">
+            <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-emerald-300">ROOM CHAT</span><span class="text-[10px] text-emerald-500">STRICT FILTERS ON</span></div>
+            <div id="chatMessages" aria-live="polite" class="h-56 overflow-y-auto space-y-2 p-2 rounded-xl bg-black/50 border border-emerald-700/50 text-xs"><div class="text-emerald-600 text-center py-4">Be kind. Keep personal information private.</div></div>
+            <div class="flex gap-2 mt-2"><input id="chatInput" type="text" maxlength="120" autocomplete="off" placeholder="Say something nice..." class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-black/60 border-2 border-emerald-500/60 text-emerald-200 text-sm focus:outline-none focus:border-amber-300" /><button id="sendChatBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">SEND</button></div>
+            <p class="text-[10px] text-emerald-600 mt-2">Messages containing profanity, slurs, threats, links, or phone numbers are blocked.</p>
           </div>
         </div>
       </div>
@@ -902,8 +911,35 @@
       };
     }
 
+    const recentChatIds = new Set();
+    function renderChatMessage(message) {
+      const list = document.getElementById('chatMessages'); if (!list) return;
+      const empty = list.querySelector('.text-emerald-600'); if (empty) empty.remove();
+      const row = document.createElement('div'); row.className = 'break-words rounded-lg bg-emerald-950/70 border border-emerald-800/60 px-2.5 py-2';
+      const author = document.createElement('span'); author.className = 'font-bold text-amber-300'; author.textContent = message.name + ': ';
+      const body = document.createElement('span'); body.className = 'text-emerald-100'; body.textContent = message.text;
+      row.append(author, body); list.appendChild(row);
+      while (list.children.length > 60) list.removeChild(list.firstChild);
+      list.scrollTop = list.scrollHeight;
+    }
+    function sendRoomChat() {
+      const input = document.getElementById('chatInput'); const message = String(input.value || '').trim();
+      if (!passesStrictTextFilter(message, 120, true)) { triggerToast('⚠️ Message blocked by chat safety filter.'); return; }
+      const packet = { type:"chat", id:player.id, room:state.lobbyId, name:player.name, text:message, messageId:player.id+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,7) };
+      recentChatIds.add(packet.messageId); renderChatMessage(packet);
+      for (const conn of Object.values(peerConnections)) if (conn && conn.open) { try { conn.send(packet); } catch (e) {} }
+      if (tabChannel) { try { tabChannel.postMessage(packet); } catch (e) {} }
+      input.value = '';
+    }
     function handleIncomingRemotePacket(data) {
       if (!data || data.id === player.id) return;
+      if (data.type === "chat") {
+        if (sanitizeRoomCode(data.room) !== state.lobbyId || !data.messageId || recentChatIds.has(data.messageId)) return;
+        if (!passesStrictTextFilter(data.name, 14, false) || !passesStrictTextFilter(data.text, 120, true)) return;
+        recentChatIds.add(data.messageId);
+        if (recentChatIds.size > 200) recentChatIds.delete(recentChatIds.values().next().value);
+        renderChatMessage({name:String(data.name),text:String(data.text)}); return;
+      }
       if (data.type === 'leave') {
         delete state.remotePlayers[data.id];
         updateLobbyHudCounts();
@@ -911,6 +947,7 @@
       }
       if (data.type !== 'state') return;
       if (sanitizeRoomCode(data.room) !== state.lobbyId) return;
+      if (!passesStrictTextFilter(data.name, 14, false)) return;
 
       const prev = state.remotePlayers[data.id];
       state.remotePlayers[data.id] = {
@@ -2743,13 +2780,30 @@
       } catch (e) {}
     }
 
+    const BLOCKED_CHAT_TERMS = [
+      'fuck','shit','bitch','bastard','asshole','dick','pussy','cunt','nigger','nigga','faggot','retard','kike','chink','spic','tranny','whore','slut','rape','kys','kill yourself'
+    ];
+    function normalizeModerationText(value) {
+      return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[0@]/g,'o').replace(/[1!|]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5$]/g,'s').replace(/[7]/g,'t').replace(/[^a-z]/g,'');
+    }
+    function passesStrictTextFilter(value, maxLength, isChat) {
+      const raw = String(value || '').trim();
+      if (!raw || raw.length > maxLength) return false;
+      if (/(https?:\/\/|www\.|\b\S+@\S+\.|discord\.gg|\.com\b)/i.test(raw)) return false;
+      if (/\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/.test(raw)) return false;
+      if (!isChat && !/^[a-zA-Z0-9 _-]+$/.test(raw)) return false;
+      if (isChat && !/^[a-zA-Z0-9 .,!?'-]+$/.test(raw)) return false;
+      const normalized = normalizeModerationText(raw);
+      return !BLOCKED_CHAT_TERMS.some(term => normalized.includes(normalizeModerationText(term)));
+    }
+
     function applyPlayerName(rawName) {
-      const cleaned = String(rawName || '').trim().slice(0, 14);
-      if (!cleaned) return;
+      const cleaned = String(rawName || '').trim();
+      if (!passesStrictTextFilter(cleaned, 14, false)) { triggerToast("⚠️ That name is not allowed. Try a different name."); return; }
       player.name = cleaned;
       savePlayerPrefsToStorage();
       syncComputerDisplays();
-      triggerToast(`🏷️ Name updated: ${player.name}`);
+      triggerToast("🏷️ Name updated: " + player.name);
     }
 
     function applyPlayerColor(hex, labelName = 'Custom Fur', syncSliders = true) {
@@ -2938,6 +2992,9 @@
       sfx.playKeyBeep(780);
       applyPlayerName(document.getElementById('compNameInput').value);
     });
+
+    document.getElementById('sendChatBtn').addEventListener('click', sendRoomChat);
+    document.getElementById('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendRoomChat(); } });
 
     document.getElementById('compNameInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
