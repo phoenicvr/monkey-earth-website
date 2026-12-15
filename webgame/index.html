@@ -41,6 +41,16 @@
       background: rgba(251, 146, 60, 0.7);
       border-radius: 999px;
     }
+    /* Player identity and fur colour are controlled by the linked PlayFab account. */
+    #compNameInput, #compApplyNameBtn, #retroKeyboard,
+    #playerNameInput, #saveNameBtn,
+    #compSliderR, #compSliderG, #compSliderB,
+    #compHexPicker, #compResetWhiteBtn,
+    #compPresetGrid, #drawerPresetGrid,
+    .comp-tab-btn[data-comp-tab="name"],
+    .comp-tab-btn[data-comp-tab="color"] {
+      display: none !important;
+    }
     /* Always-visible in-game room chat HUD */
     #compTabChat.chat-hud {
       position: fixed !important;
@@ -2940,9 +2950,7 @@
 
     function savePlayerPrefsToStorage() {
       try {
-        localStorage.setItem(STORAGE_KEYS.name, player.name);
-        localStorage.setItem(STORAGE_KEYS.colorHex, player.color);
-        localStorage.setItem(STORAGE_KEYS.colorName, player.colorName);
+        // Name and fur colour are owned by PlayFab only. Keep only cosmetic equipment locally.
         localStorage.setItem(STORAGE_KEYS.hat, player.hat || 'none');
       } catch (e) {}
     }
@@ -3024,22 +3032,19 @@
       return true;
     }
 
-    function applyPlayerName(rawName) {
-      const cleaned = String(rawName || '').trim();
-      if (!passesStrictTextFilter(cleaned, 14, false)) { triggerToast("⚠️ That name is not allowed. Try a different name."); return; }
-      player.name = cleaned;
-      savePlayerPrefsToStorage();
-      syncComputerDisplays();
-      saveRemoteGameProfile({ name: cleaned });
-      triggerToast("🏷️ Name updated: " + player.name);
+    function applyPlayerName() {
+      triggerToast('🔒 Change your name through your PlayFab account.');
     }
 
     function applyPlayerColor(hex, labelName = 'Custom Fur', syncSliders = true) {
+      if (!applyingServerProfile) {
+        triggerToast('🔒 Change your fur colour through your PlayFab account.');
+        return;
+      }
       const normalized = /^#[0-9a-fA-F]{6}$/.test(hex || '') ? hex.toLowerCase() : '#d6d8dc';
       player.color = normalized;
       player.colorName = labelName;
       savePlayerPrefsToStorage();
-      saveRemoteGameProfile({ colour: normalized });
 
       if (syncSliders) {
         const { r, g, b } = hexToRgb(normalized);
@@ -3528,7 +3533,6 @@
       requestAnimationFrame(gameLoop);
       const authorized = await initializeGameAccount();
       if (!authorized) return;
-      applyPlayerColor(player.color, player.colorName, true);
       updateLobbyHudCounts();
       connectToMultiplayerRoom(state.lobbyId);
     });
