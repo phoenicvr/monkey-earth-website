@@ -1,4 +1,3 @@
-Version 52
-- Added Christmas Lights to forest, earth, and sandbox
-- Added Pot hat
-- Hopefully fixed the invisible issue
+Version 55
+- Added Cars to Earth Gamemode [BETA]
+- Fixed some bugs
