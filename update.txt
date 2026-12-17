@@ -1,3 +1,4 @@
-Version 55
+Version 57
 - Added Cars to Earth Gamemode [BETA]
 - Fixed some bugs
+- Hopefully fixed voice chat
