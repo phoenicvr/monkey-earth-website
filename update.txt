@@ -1,4 +1,3 @@
-Version 59
-- Hopefully fixed voice chat
-- Fixed Player Model
-- Fixed Red Lamborghini (Earth Gamemode)
+Version 60
+- Hopefully Fixed the Red Lamborghini (Car) in Earth
+- Added Discord RPC (Rich Presence)
