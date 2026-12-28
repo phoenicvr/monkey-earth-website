@@ -1113,7 +1113,14 @@ body {
 .shutdown-banner strong { letter-spacing: 0.055em; }
 .shutdown-banner span { color: #ffe0dc; }
 .shutdown-page { min-height: 65vh; }
-.shutdown-page .prose { max-width: 820px; }
+.shutdown-page .legal-body {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 900px;
+}
+.shutdown-page .prose {
+  width: 100%;
+  max-width: none;
+}
 .shutdown-page .shutdown-date {
   display: inline-block;
   margin: 0 0 1.5em;
